@@ -1,0 +1,101 @@
+# teach-me-everything
+
+A skill for Claude that turns **any topic or study material** into an interactive, textbook-style study book: one HTML file that opens on a phone or a PC, with nothing to install.
+
+<img src="screenshots/phone.png" alt="An interactive decoding playground on a phone" width="260" align="right">
+
+Ask for *"a book on how LLMs work"* or upload your notes, slides, syllabus or past papers. Claude asks a few questions first, then writes the book chapter by chapter, checks it and gives you the file.
+
+| Modern | Notebook | Library |
+|---|---|---|
+| ![Git and GitHub from Zero, Modern look](screenshots/modern.png) | ![How LLMs Work, Notebook look](screenshots/notebook.png) | ![Algorithms sample, Library look](screenshots/library.png) |
+
+## What a book has
+
+- **Three explanation levels** on every page: Simple, Detailed, and ELI5 (explain like I'm 5). Readers switch with one tap.
+- **Solved examples** with step-by-step solutions, from basic to hard.
+- **Interactives**: graphs, sliders, calculators and step-by-step simulations (for example a sorting algorithm you can step through, or a practice Git terminal).
+- **Quizzes** after every chapter that explain why each wrong answer is wrong.
+- **Flashcards** with spaced repetition, so cards you know come back less often.
+- **A one-page recap** of the key points and formulas.
+- **Linked chapters**: "Builds on Chapter 3" chips and a topic map.
+- **Cited sources** for every fact that needs one.
+- **Timed test mode** for exam books, copying your real exam's pattern (sections, marks, negative marking).
+- Light and dark mode, progress saved in the browser, and print-friendly pages.
+
+## It asks why you're learning
+
+A book for the night before an exam should not read like a book you read for fun. Claude asks the **purpose** first and writes to suit it:
+
+| Purpose | What changes |
+|---|---|
+| **Exam** | Exam tips and traps, past-paper style questions, timed test in your exam's pattern, a "Glance sheet" |
+| **Course** | Steady, complete coverage with exercises, a "Revision sheet" |
+| **Interest** | Friendly explanations and stories, no exam pressure, "Challenge" problems, a "Quick recap" |
+| **Work** | Practical tips and real-world cases, "Advanced" problems, a "Cheat sheet" |
+
+You also choose a **look**: Modern (clean), Notebook (graph paper and highlighter) or Library (classic, always dark). Readers can change it later in Settings.
+
+## Install
+
+Download `teach-me-everything.skill` from the [latest release](https://github.com/atharva557/teach-me-everything/releases/latest).
+
+- **Claude apps (claude.ai, desktop):** add it where you manage skills (Settings → Capabilities → Skills), then turn it on.
+- **Claude Code:** unzip it into `~/.claude/skills/` so that you have `~/.claude/skills/teach-me-everything/SKILL.md`.
+
+Then ask for a book:
+
+> Make me a study book on operating system scheduling. I have a university exam next week.
+
+> I'm curious how rockets reach orbit. Make me a book for fun.
+
+> Here are my lecture slides, help me study this.
+
+The skill needs Python 3 to build the book. Claude runs it for you.
+
+## Sharing a book
+
+A book is a single `.html` file. Send it on WhatsApp or by email, or put it on GitHub Pages; the skill has a script for that (`scripts/publish_pages.sh`).
+
+## Privacy
+
+Books have no tracking and no accounts. Progress and flashcard history stay in the reader's own browser.
+
+A book loads two things from the internet when it opens:
+- **Fonts** from Google Fonts, for the chosen look. Without internet it falls back to system fonts.
+- **Math rendering** (KaTeX) from the jsDelivr CDN. Without internet, formulas show as plain TeX.
+
+For a fully offline book, ask Claude to build it with offline math. That puts KaTeX inside the file, which makes it larger.
+
+## For developers
+
+```
+teach-me-everything/
+  SKILL.md                 what Claude follows to write a book
+  assets/template.html     the book engine (one file: HTML, CSS, JS)
+  scripts/build.py         checks the content and builds the book
+  scripts/check_book.py    opens every page in a headless browser to catch errors
+  scripts/publish_pages.sh publishes a book to GitHub Pages
+  references/              intake questions, content format, widgets, subject guides
+  examples/                a small sample book
+```
+
+A book's content is plain JSON (`book.json` plus one file per chapter) and is checked by `build.py`: broken links, missing citations, wrong answer keys and too few examples are errors, not surprises later.
+
+`check_book.py` is optional and needs Playwright:
+
+```
+pip install playwright
+python -m playwright install chromium
+python scripts/check_book.py path/to/index.html
+```
+
+It opens every page at desktop and phone sizes, at every explanation level, and reports JavaScript errors, broken interactives, pages wider than a phone screen, diagram text too small to read, and formulas that failed to render. It also takes a test and checks the results page.
+
+## Note on content
+
+Books are written by AI from the sources it cites. They can contain mistakes. Check anything important against the sources, and only publish books made from material you have the right to share.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
