@@ -2,13 +2,9 @@
 
 A skill for Claude that turns **any topic or study material** into an interactive, textbook-style study book: one HTML file that opens on a phone or a PC, with nothing to install.
 
-<img src="screenshots/phone.png" alt="An interactive decoding playground on a phone" width="260" align="right">
+![A Git book with a practice terminal on a laptop, and a chapter of an LLM book on a phone](screenshots/hero.png)
 
 Ask for *"a book on how LLMs work"* or upload your notes, slides, syllabus or past papers. Claude asks a few questions first, then writes the book chapter by chapter, checks it and gives you the file.
-
-| Modern | Notebook | Library |
-|---|---|---|
-| ![Git and GitHub from Zero, Modern look](screenshots/modern.png) | ![How LLMs Work, Notebook look](screenshots/notebook.png) | ![Algorithms sample, Library look](screenshots/library.png) |
 
 ## What a book has
 
@@ -34,7 +30,14 @@ A book for the night before an exam should not read like a book you read for fun
 | **Interest** | Friendly explanations and stories, no exam pressure, "Challenge" problems, a "Quick recap" |
 | **Work** | Practical tips and real-world cases, "Advanced" problems, a "Cheat sheet" |
 
-You also choose a **look**: Modern (clean), Notebook (graph paper and highlighter) or Library (classic, always dark). Readers can change it later in Settings.
+## Three looks
+
+Claude also asks which look you want, and readers can switch later in Settings.
+
+| Modern | Notebook | Library |
+|:---:|:---:|:---:|
+| ![Modern look: a chapter opener with a teal chapter tab](screenshots/modern.png) | ![Notebook look: graph paper, a highlighted handwritten title and a sticky note](screenshots/notebook.png) | ![Library look: a dark navy page with gold serif headings and a drop cap](screenshots/library.png) |
+| Clean and modern | Graph paper, highlighter and sticky notes | Classic serif type, always dark |
 
 ## Install
 
