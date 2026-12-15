@@ -34,10 +34,13 @@ A book for the night before an exam should not read like a book you read for fun
 
 Claude also asks which look you want, and readers can switch later in Settings.
 
-| Modern | Notebook | Library |
-|:---:|:---:|:---:|
-| ![Modern look: a chapter opener with a teal chapter tab](screenshots/modern.png) | ![Notebook look: graph paper, a highlighted handwritten title and a sticky note](screenshots/notebook.png) | ![Library look: a dark navy page with gold serif headings and a drop cap](screenshots/library.png) |
-| Clean and modern | Graph paper, highlighter and sticky notes | Classic serif type, always dark |
+<table>
+<tr>
+<td width="33%" align="center"><b>Modern</b><br><img src="screenshots/modern.png" alt="Modern look: a chapter opener with a teal chapter tab" width="100%"><br>Clean and modern</td>
+<td width="33%" align="center"><b>Notebook</b><br><img src="screenshots/notebook.png" alt="Notebook look: graph paper, a highlighted handwritten title and a sticky note" width="100%"><br>Graph paper, highlighter and sticky notes</td>
+<td width="33%" align="center"><b>Library</b><br><img src="screenshots/library.png" alt="Library look: a dark navy page with gold serif headings and a drop cap" width="100%"><br>Classic serif type, always dark</td>
+</tr>
+</table>
 
 ## Install
 
