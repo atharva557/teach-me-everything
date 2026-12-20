@@ -31,7 +31,9 @@ Then let the person choose features. Ask **Default or Customize?** Default means
 
 **If the purpose is an exam (or a course with a test) and test mode is on, always ask about the exam pattern**: do they know their paper's pattern (sections, question types, marks, negative marking, duration), or can they upload a past paper? If yes, copy that pattern into `book.test`. If no, use the balanced default. People's tests vary a lot, so this question is worth asking even in Default mode.
 
-If the person has said they will be away, or a question goes unanswered, use Default, say so in one line at the top of your work, and carry on.
+**Always ask where the finished book should go** (the HTML file, a link in Claude, a public GitHub Pages link, the open Study library; they can pick several), in Default mode too: see "Call 1b" in `references/intake.md`. Do not decide this yourself.
+
+If the person has said they will be away, or a question goes unanswered, use Default, say so in one line at the top of your work, and carry on. Deliver the HTML file (and a Claude link if available) and publish nothing.
 
 ### 2. Research and outline
 
@@ -103,9 +105,14 @@ Math loads from a CDN by default. Add `--offline <katex-dist-folder>` (from `npm
 
 ### 8. Deliver
 
-- If an artifact or page-publishing tool is available, publish the built `index.html` as an artifact so the person gets a link that works on their phone and computer. Otherwise send the HTML file.
-- Keep the book folder: to update the book later, edit the topic JSON and rebuild. Do not edit the built HTML by hand.
-- **GitHub Pages** (optional, for a permanent public link): read `references/github-pages.md`. Publishing makes the book public, so only do it when the person explicitly says yes, and warn them first if the book reproduces their course material, since that may not be theirs to publish.
+Deliver the way the person chose at intake (they may have picked several):
+
+- **HTML file**: send the built `index.html`, named after the book (for example `DBMS-for-GATE.html`), so it can be kept or shared on WhatsApp or by email.
+- **Link in Claude**: if an artifact or page-publishing tool is available, publish the built `index.html` as an artifact.
+- **GitHub Pages**: read `references/github-pages.md`. Before pushing, show the exact address it will have and get a yes in this conversation; warn first if the book reproduces their course material, since that may not be theirs to publish.
+- **The open Study library**: read "The open Study library" in `references/github-pages.md`. It opens a pull request; confirm before creating it.
+
+Keep the book folder: to update the book later, edit the topic JSON and rebuild. Do not edit the built HTML by hand.
 
 Finish with one or two sentences: what the book covers, how many topics, examples and questions it has, and the one next step that makes sense (for example, "send me your past paper and I'll set the test to its pattern").
 
@@ -167,5 +174,5 @@ Short paragraphs. Bold the one term per paragraph that matters. Prefer a worked 
 - `references/widgets.md`: the `plot`, `calc` and `stepper` interactives, the recorder API, stepper views, and how to write a custom widget, with skeletons. Read before writing any interactive.
 - `references/subjects.md`: what examples, interactives and pitfalls suit maths, CS and algorithms, programming, physics, chemistry, biology, statistics and economics, and theory subjects (history, law, languages, literature).
 - `references/intake.md`: the purpose question and purpose profiles, the Default/Customize questions and the exam-pattern question, how answers map to `features` and `test`.
-- `references/github-pages.md`: publishing the book to GitHub Pages with `scripts/publish_pages.sh`.
+- `references/github-pages.md`: publishing the book to GitHub Pages with `scripts/publish_pages.sh`, and adding it to the open Study library.
 - `examples/algorithms-basics/`: a complete sample book.

@@ -25,6 +25,43 @@ Several books in one repository: use one subfolder per book (`study-books` repo,
 3. **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: main / (root) → Save.**
 4. Wait about a minute; the address appears at the top of the Pages settings.
 
+## The open Study library
+
+The Study library (https://atharva557.github.io/book-library/, source https://github.com/atharva557/book-library) is an open directory of books made with this skill, grouped by subject, where anyone can find and read them. Adding a book means opening a pull request; the maintainer reviews it before it appears.
+
+Only offer this for books written from public sources with citations: never for books built from someone's course material, textbook or notes. Opening the pull request is public, so show the person what will be submitted (title, category, their GitHub username) and get a yes first.
+
+With a signed-in `gh` CLI:
+
+```bash
+gh api user --jq .login                                   # their GitHub username, for about.json
+gh repo fork atharva557/book-library --clone --remote     # makes their copy and clones it
+cd book-library
+git checkout -b add-<slug>
+mkdir -p books/<slug>
+cp <book-dir>/index.html books/<slug>/index.html
+```
+
+Write `books/<slug>/about.json` (`<slug>`: lowercase words joined by hyphens, like `operating-system-scheduling`):
+
+```json
+{ "author": "<their-github-username>", "added": "YYYY-MM-DD", "category": "<one category from the list below>" }
+```
+
+Categories: `AI and machine learning`, `Computer science`, `Data and statistics`, `Mathematics`, `Science and engineering`, `Business, finance and economics`, `History, society and culture`, `Languages and writing`, `Other`.
+
+Then check, commit and open the pull request:
+
+```bash
+python build_catalog.py --check          # must print "look good"; fix anything it reports
+git add books/<slug>
+git commit -m "Add <book title>"
+git push -u origin add-<slug>
+gh pr create --repo atharva557/book-library --title "Add <book title>" --body "Adds <book title> (<category>). Written from public sources, which the book cites."
+```
+
+Give the person the pull request link and say it appears in the library once it is merged. Without `gh`, point them to the step-by-step upload guide in the library's CONTRIBUTING.md (it needs only a browser).
+
 ## Notes
 
 - Progress (finished topics, flashcard schedule, test history) is saved in each visitor's own browser; nothing is sent anywhere.

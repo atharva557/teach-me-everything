@@ -19,14 +19,28 @@ Ask as few questions as you can. Skip anything the person already told you. When
    - Customize: choose features.
 4. **"Who is it for?"** (single choice; skip if obvious) School / University / Self-study / Competitive exam
 
-A question tool takes at most 4 questions per call. If the exam-pattern question below is needed too, ask it in a second call.
+A question tool takes at most 4 questions per call, so the next two questions go in a second call.
 
-5. **"Do you know your exam pattern?"** (single choice; only when the purpose is `exam`, or `course` with a test they mention)
+## Call 1b: delivery, and the exam pattern (always)
+
+Ask this call every time, in Default and in Customize. Never decide on your own where the book goes.
+
+5. **"Where should the finished book go?"** (multi-select: the person can pick several)
+   - The HTML file: one file to keep, or send on WhatsApp or by email → send the file
+   - A link here in Claude → publish as an artifact (offer this only when an artifact or page-publishing tool is available)
+   - A public link on GitHub Pages: a permanent `https://<user>.github.io/...` address that works on any device; needs a GitHub account → follow `github-pages.md`
+   - Also add it to the open Study library, where anyone can find and read it → follow "The open Study library" in `github-pages.md` (only for books written from public sources)
+
+   Both GitHub options make the book public. Choosing them here is not yet a yes to push: before pushing, show the exact address and ask once more, as `github-pages.md` says. If the book reproduces their course material, warn them at that point.
+
+6. **"Do you know your exam pattern?"** (single choice; only when the purpose is `exam`, or `course` with a test they mention)
    - Yes, I'll describe it or upload a past paper
    - No, use a balanced practice test
    - No test mode, thanks
 
 If they choose "Yes", ask them (in plain text, in your next message) for: the sections, question types, number of questions, marks each, negative marking, and duration. A photo of a past paper is enough; read the pattern from it yourself.
+
+If the person is away or does not answer, deliver the HTML file (and a Claude link if available) and publish nothing.
 
 ## Call 2: only if they chose Customize
 
@@ -46,11 +60,6 @@ All multi-select, everything pre-described so the person can untick what they do
    - Flashcards with spaced repetition → `features.flashcards`
    - Timed test mode → `features.test`
    - A one-page summary (glance sheet / recap / cheat sheet, named to suit the purpose) → `features.glance`
-4. **"Where should the book go?"** (single choice)
-   - A shareable link here in Claude (recommended) → publish as an artifact
-   - Just the HTML file → send the file
-   - GitHub Pages too → also follow `github-pages.md` (still confirm before pushing)
-
 Anything unticked becomes `false` in `features`. If they want only some levels (for example no ELI5), set `"levels": ["simple", "detailed"]`. If they ask for more examples per topic, set `settings.minExamples`.
 
 ## Purpose profiles

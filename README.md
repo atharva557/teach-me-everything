@@ -61,7 +61,18 @@ The skill needs Python 3 to build the book. Claude runs it for you.
 
 ## Sharing a book
 
-A book is a single `.html` file. Send it on WhatsApp or by email, or put it on GitHub Pages; the skill has a script for that (`scripts/publish_pages.sh`).
+Claude asks where the finished book should go, and you can pick more than one:
+
+- **The HTML file**: one `.html` file to keep, or send on WhatsApp or by email.
+- **A link in Claude**, where the app can publish one.
+- **A public link on GitHub Pages**, using the skill's script (`scripts/publish_pages.sh`).
+- **The open [Study library](https://atharva557.github.io/book-library/)**, where anyone can find and read it. Claude opens a pull request to [book-library](https://github.com/atharva557/book-library) for you. This is only for books written from public sources, not from your course material.
+
+Nothing goes public without a second yes from you, after Claude shows you the exact address.
+
+## The Study library
+
+[atharva557.github.io/book-library](https://atharva557.github.io/book-library/) is an open library of books made with this skill, grouped by subject, with search. Read any of them in the browser, or add your own: see its [CONTRIBUTING guide](https://github.com/atharva557/book-library/blob/main/CONTRIBUTING.md), which needs only a browser.
 
 ## Privacy
 
