@@ -44,12 +44,22 @@ Claude also asks which look you want, and readers can switch later in Settings.
 
 ## Install
 
-Download `teach-me-everything.skill` from the [latest release](https://github.com/atharva557/teach-me-everything/releases/latest).
+Reading a book is free: it's a web page, with no account and no Claude needed. Making books needs Claude, and it works on the **Free plan**.
 
-- **Claude apps (claude.ai, desktop):** add it where you manage skills (Settings → Capabilities → Skills), then turn it on.
-- **Claude Code:** unzip it into `~/.claude/skills/` so that you have `~/.claude/skills/teach-me-everything/SKILL.md`.
+### Claude apps (claude.ai, desktop, mobile)
 
-Then ask for a book:
+1. Turn on **Settings → Capabilities → Code execution and file creation**. Skills need it, on every plan.
+2. Download `teach-me-everything.zip` from the [latest release](https://github.com/atharva557/teach-me-everything/releases/latest).
+3. Go to **Plugins** in the sidebar → **Add** → **Upload plugin**, and pick the zip. (If your app lists skills under Settings → Capabilities instead, upload it there.)
+4. Make sure it's switched on.
+
+**On the Free plan**, start with a small book (3 or 4 topics). A full book is a lot of work for Claude, and you may hit your usage limit partway. If you do, come back to the same chat when your limit resets and ask Claude to carry on.
+
+### Claude Code (needs a paid Claude plan or an API account)
+
+Download `teach-me-everything.skill` (or the `.zip`, it's the same file) from the [latest release](https://github.com/atharva557/teach-me-everything/releases/latest) and unzip it into `~/.claude/skills/`, so that you have `~/.claude/skills/teach-me-everything/SKILL.md`.
+
+### Then ask for a book
 
 > Make me a study book on operating system scheduling. I have a university exam next week.
 
@@ -57,7 +67,7 @@ Then ask for a book:
 
 > Here are my lecture slides, help me study this.
 
-The skill needs Python 3 to build the book. Claude runs it for you.
+In the Claude apps, Claude builds the book in its own sandbox: nothing to install on your computer. In Claude Code, you need Python 3.
 
 ## Sharing a book
 
