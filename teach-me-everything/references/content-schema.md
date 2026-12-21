@@ -21,7 +21,7 @@ Any text field (`text`, `simple`, `detailed`, `eli5`, `problem`, `q`, `why`, opt
 | Write | Shows |
 |---|---|
 | `**bold**`, `*italic*` | bold, italic |
-| `` `code` `` | inline code |
+| `` `code` `` | inline code, shown as typed: `[[…]]`, `[^…]` and `$` inside it are not links, citations or math, so `` `df[['a', 'b']]` `` is fine |
 | `$x^2 + \frac{a}{b}$` | inline math (KaTeX) |
 | `$$\sum_{i=1}^n i$$` on its own paragraph | display math |
 | `[[topic-id]]` | link chip "Chapter 3: Title" (the word follows `meta.unitName`) |
@@ -200,6 +200,7 @@ Flashcards use spaced repetition (Again / Hard / Good / Easy). Keep each face sh
 "test": {
   "pattern": "custom",                 // "custom" = copied from the person's exam; "default" = balanced
   "title": "Mid-sem pattern",
+  "label": "Matches your exam",        // optional chip on the test page; defaults to "Matches your exam" (custom) or "Balanced default"
   "durationMin": 60,
   "timer": true,
   "instructions": ["Section A: 10 MCQs, 1 mark each, −0.25 for wrong answers.", "…"],
@@ -212,7 +213,7 @@ Flashcards use spaced repetition (Again / Hard / Good / Easy). Keep each face sh
 }
 ```
 
-`truefalse` counts as `mcq`. Each section draws randomly from every topic's quiz plus `bank`, without repeats across sections. Leave `test` out (or set `"pattern": "default"`) for the balanced default: objective, numerical and written sections sized from the questions available.
+`truefalse` counts as `mcq`. Each section draws randomly from every topic's quiz plus `bank`, without repeats across sections. In a general book (purpose `course`, `interest` or `work`) that uses an exam-style pattern without copying one person's exam, set `"label"` (for example "Exam-style marking"), since the default chip says "Matches your exam". Leave `test` out (or set `"pattern": "default"`) for the balanced default: objective, numerical and written sections sized from the questions available.
 
 Map a real exam onto sections: one section per part of the paper, with its question types, count, marks and negative marking. If the exam has a question type the engine lacks (for example "match the following"), use `mcq` with the pairings as options, or `short`.
 

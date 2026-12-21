@@ -87,6 +87,10 @@ def iter_text(obj, where):
             yield from iter_text(v, f'{where}.{k}')
 
 
+# Same pattern md() in template.html uses to set math and inline code aside.
+INLINE_RAW = re.compile(r'\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$|`([^`\n]+)`')
+
+
 def check_math_text(where, s):
     t = s.replace('\\$', '')
     t = re.sub(r'`[^`\n]*`', '', t)
@@ -182,9 +186,13 @@ def validate(book, widgets, lenient):
     def check_strings(obj, where):
         for w, s in iter_text(obj, where):
             check_math_text(w, s)
-            for m in re.finditer(r'\[\[([^\]|]+)(?:\|[^\]]+)?\]\]', s):
+            # The page sets `code` and $math$ aside before it reads [[links]] and
+            # [^citations] (md() in template.html), so skip them here too:
+            # `df[['a', 'b']]` is code, not a link.
+            prose = INLINE_RAW.sub(' ', s.replace('\\$', ''))
+            for m in re.finditer(r'\[\[([^\]|]+)(?:\|[^\]]+)?\]\]', prose):
                 check_ref(w, m.group(1))
-            for m in re.finditer(r'\[\^([^\]]+)\]', s):
+            for m in re.finditer(r'\[\^([^\]]+)\]', prose):
                 sid = m.group(1).split(':')[0]
                 if sid not in srcs:
                     err(w, f'citation to unknown source "{sid}"')

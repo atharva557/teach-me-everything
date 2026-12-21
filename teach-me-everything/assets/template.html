@@ -1303,7 +1303,7 @@ function testConfig() {
     {name: 'Section B · Numerical', types: ['numeric'], count: Math.min(5, has(['numeric'])), marks: 2, negative: 0},
     {name: 'Section C · Written', types: ['short'], count: Math.min(3, has(['short'])), marks: 5, negative: 0}].filter(s => s.count > 0);
   const dur = T.durationMin || Math.max(5, Math.round(sections.reduce((a, s) => a + s.count * ({mcq: 1, multi: 1.5, numeric: 3, short: 7}[s.types[0]] || 2), 0)));
-  return {title: T.title || (T.pattern === 'custom' ? 'Practice exam (your exam pattern)' : 'Practice test'), pattern: T.pattern || 'default', instructions: T.instructions || [], sections, durationMin: dur, timer: T.timer !== false};
+  return {title: T.title || (T.pattern === 'custom' ? 'Practice exam (your exam pattern)' : 'Practice test'), pattern: T.pattern || 'default', label: T.label || '', instructions: T.instructions || [], sections, durationMin: dur, timer: T.timer !== false};
 }
 function buildTest(cfg) {
   const used = new Set(); const secs = cfg.sections.map(s => {
@@ -1332,7 +1332,7 @@ function viewTest() {
   v.append(liveScreen(run)); return v;
   function setupScreen() {
     const hist = store.get('tests', []);
-    let x = '<h1>Test mode</h1><p class="lead">' + esc(cfg.title) + '</p><div class="card"><div class="spread"><b>Paper pattern</b><span class="chip ' + (cfg.pattern === 'custom' ? 'acc' : '') + '">' + (cfg.pattern === 'custom' ? 'Matches your exam' : 'Balanced default') + '</span></div><div class="tw"><table class="t" style="margin-top:8px"><thead><tr><th>Section</th><th>Questions</th><th>Marks each</th><th>Wrong answer</th></tr></thead><tbody>' +
+    let x = '<h1>Test mode</h1><p class="lead">' + esc(cfg.title) + '</p><div class="card"><div class="spread"><b>Paper pattern</b><span class="chip ' + (cfg.pattern === 'custom' ? 'acc' : '') + '">' + esc(cfg.label || (cfg.pattern === 'custom' ? 'Matches your exam' : 'Balanced default')) + '</span></div><div class="tw"><table class="t" style="margin-top:8px"><thead><tr><th>Section</th><th>Questions</th><th>Marks each</th><th>Wrong answer</th></tr></thead><tbody>' +
       cfg.sections.map(s => { const avail = QUIZ.filter(q => (s.types || []).includes(q.q.type) && (!s.topics || s.topics.includes(q.topic))).length; return '<tr><td>' + esc(s.name) + '</td><td>' + Math.min(s.count, avail) + (avail < s.count ? ' <span class="small muted">(of ' + s.count + ' wanted)</span>' : '') + '</td><td>' + (s.marks || 1) + '</td><td>' + (s.negative ? '−' + s.negative : '0') + '</td></tr>'; }).join('') + '</tbody></table></div>' +
       '<p><b>Time:</b> ' + cfg.durationMin + ' minutes' + (cfg.timer ? '' : ' (untimed)') + '</p><ul class="small">' + cfg.instructions.map(i => '<li>' + mdi(i) + '</li>').join('') + '<li>No hints or explanations until you submit. Questions are drawn at random, so every attempt is different.</li><li>Use “Mark for review” to come back to a question. Written answers are self-marked against a model answer after you submit.</li></ul>' +
       '<label class="row small"><input type="checkbox" id="untimed"> Practise without the timer</label><div class="row" style="margin-top:12px"><button class="btn pri" id="startT" type="button">Start test</button></div></div>';
