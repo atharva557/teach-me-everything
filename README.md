@@ -32,6 +32,8 @@ A book for the night before an exam should not read like a book you read for fun
 | **Interest** | Friendly explanations and stories, no exam pressure, "Challenge" problems, a "Quick recap" |
 | **Work** | Practical tips and real-world cases, "Advanced" problems, a "Cheat sheet" |
 
+Want the one-page summary called something else, like "Formula sheet"? Just ask Claude.
+
 ## Three looks
 
 Claude also asks which look you want, and readers can switch later in Settings.
@@ -81,6 +83,8 @@ Claude asks where the finished book should go, and you can pick more than one:
 - **The open [Study library](https://atharva557.github.io/book-library/)**, where anyone can find and read it. Claude opens a pull request to [book-library](https://github.com/atharva557/book-library) for you. This is only for books written from public sources, not from your course material.
 
 Nothing goes public without a second yes from you, after Claude shows you the exact address.
+
+Each book has a small "Made with teach-me-everything" link in its menu and on its home page, so readers can find the skill. If you would rather not have it, ask Claude to leave it out.
 
 ## The Study library
 

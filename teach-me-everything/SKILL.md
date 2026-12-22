@@ -159,6 +159,8 @@ Write every block in the voice of `meta.purpose` (full table in `references/inta
 The engine numbers and labels things for you, so the content must not do it again:
 
 - Each topic is shown as a **chapter**. The word comes from `meta.unitName` (default `"Chapter"`); set it to `"Unit"`, `"Lesson"` or `"Module"` when that matches the person's course.
+- The one-page summary is named by the purpose ("Glance sheet", "Revision sheet", "Quick recap" or "Cheat sheet"). If the person asks for another name, such as "Formula sheet" or "Last-minute notes", set `meta.glanceName`.
+- Every book has a small "Made with teach-me-everything" line in the menu and a card on the home page. Leave it on; set `"credit": false` in `features` only if the person asks to remove it.
 - `heading` blocks are numbered automatically (3.1, 3.2 …), figure captions become "Figure 3.1. …" and examples "Example 3.1". **Never put numbers in heading text, captions or example titles**: write "Big-O notation", not "1.2 Big-O notation"; write the caption, not "Figure 2: …". `build.py` warns when it sees one.
 - Refer to other topics with `[[topic-id]]` links, not "Topic 3" or "Chapter 3" in prose: links show the right number and title even if topics are reordered.
 - `goals` appear as the chapter's **Learning objectives** box and `keyPoints` + `formulas` as its **Chapter summary**, so write goals as things the student can do ("Find the Big-O of a polynomial").

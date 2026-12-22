@@ -134,6 +134,12 @@ def validate(book, widgets, lenient):
         err('meta', 'missing title')
     if meta.get('look') is not None and meta.get('look') not in LOOKS:
         err('meta', f'look must be one of {", ".join(LOOKS)}')
+    gname = meta.get('glanceName')
+    if gname is not None:
+        if not isinstance(gname, str) or not gname.strip():
+            err('meta', 'glanceName must be a non-empty string, such as "Cheat sheet" (leave it out to use the purpose\'s name)')
+        elif len(gname.strip()) > 30:
+            warn('meta', f'glanceName is {len(gname.strip())} characters; keep it short (under 30), as it is a menu label')
     purpose = meta.get('purpose')
     if purpose is None:
         warn('meta', 'no "purpose", so the book uses exam wording. Set "exam", "course", "interest" or "work" (see "Purpose profiles" in references/intake.md)')

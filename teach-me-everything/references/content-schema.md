@@ -51,11 +51,13 @@ In JSON every backslash is doubled: `"$\\frac{a}{b}$"`. Writing the JSON from Py
     "intro": "Optional paragraph on the home page (markup allowed).",
     "disclaimer": "Generated with AI from the sources listed. Check anything important against your course material.",
     "howTo": true,                        // false hides the "How to use this book" box
-    "unitName": "Chapter"                 // what a topic is called on screen: "Chapter" (default), "Unit", "Lesson", "Module"...
+    "unitName": "Chapter",                // what a topic is called on screen: "Chapter" (default), "Unit", "Lesson", "Module"...
+    "glanceName": "Cheat sheet"           // optional: renames the one-page summary; leave out to use the purpose's name (exam "Glance sheet", course "Revision sheet", interest "Quick recap", work "Cheat sheet")
   },
   "features": { "levels": true, "examples": true, "stepByStep": true, "linking": true, "patterns": true,
                 "interactives": true, "quizzes": true, "flashcards": true, "test": true, "glance": true,
-                "citations": true, "map": true, "wordsToggle": true },
+                "citations": true, "map": true, "wordsToggle": true,
+                "credit": true },                 // "Made with teach-me-everything" line in the menu and on the home page; false only if the person asks to remove it
   "levels": ["simple", "detailed", "eli5"],   // which levels the switch offers (order matters)
   "settings": { "minExamples": 3,             // build.py requires this many examples per topic
                 "shuffleOptions": true },   // false keeps every MCQ in its written order
