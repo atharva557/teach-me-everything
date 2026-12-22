@@ -2,7 +2,9 @@
 
 A skill for Claude that turns **any topic or study material** into an interactive, textbook-style study book: one HTML file that opens on a phone or a PC, with nothing to install.
 
-![A Git book with a practice terminal on a laptop, and a chapter of an LLM book on a phone](screenshots/hero.png)
+📖 **[Read a sample book](https://atharva557.github.io/book-library/books/git-github/)**, no install needed, or browse the **[whole library](https://atharva557.github.io/book-library/)**.
+
+[![A Git book with a practice terminal on a laptop, and a chapter of an LLM book on a phone](screenshots/hero.png)](https://atharva557.github.io/book-library/books/git-github/)
 
 Ask for *"a book on how LLMs work"* or upload your notes, slides, syllabus or past papers. Claude asks a few questions first, then writes the book chapter by chapter, checks it and gives you the file.
 
