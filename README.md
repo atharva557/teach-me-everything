@@ -1,6 +1,6 @@
 # teach-me-everything
 
-A skill for Claude (and for other AI tools that read skills, such as OpenAI Codex and Google Gemini CLI) that turns **any topic or study material** into an interactive, textbook-style study book: one HTML file that opens on a phone or a PC, with nothing to install.
+A skill for Claude (and for other AI tools that read skills, such as OpenAI Codex and Google Antigravity) that turns **any topic or study material** into an interactive, textbook-style study book: one HTML file that opens on a phone or a PC, with nothing to install.
 
 📖 **[Read a sample book](https://atharva557.github.io/book-library/books/git-github/)**, no install needed, or browse the **[whole library](https://atharva557.github.io/book-library/)**.
 
@@ -77,21 +77,35 @@ Reading a book is free: it's a web page, with no account and no Claude needed. M
 
 Download `teach-me-everything.skill` (or the `.zip`, it's the same file) from the [latest release](https://github.com/atharva557/teach-me-everything/releases/latest) and unzip it into `~/.claude/skills/`, so that you have `~/.claude/skills/teach-me-everything/SKILL.md`.
 
-### OpenAI Codex, Gemini CLI, Antigravity CLI and Claude Code, with one command
+### OpenAI Codex
 
-With [Node.js](https://nodejs.org) installed, this puts the skill into all four:
+1. Download `teach-me-everything.zip` from the [latest release](https://github.com/atharva557/teach-me-everything/releases/latest).
+2. Unzip it into the `.agents\skills` folder in your home folder: `C:\Users\<you>\.agents\skills\` on Windows, `~/.agents/skills/` on Mac and Linux. Make the folder if it isn't there. You should end up with `.agents/skills/teach-me-everything/SKILL.md`.
+3. Restart Codex, then type `$teach-me-everything` and your request. The questions should come as one short numbered list.
+
+Or ask Codex to do it: "install the skill from github.com/atharva557/teach-me-everything". It uses its own installer, which puts the skill in `.codex\skills` instead; that works too. Start a new chat afterwards.
+
+When the book is built, Codex may ask to run the browser check outside its sandbox: say yes, or the check can't find the browser.
+
+### Google Antigravity
+
+1. Download `teach-me-everything.zip` from the [latest release](https://github.com/atharva557/teach-me-everything/releases/latest).
+2. Unzip it into `C:\Users\<you>\.gemini\config\skills\` on Windows, or `~/.gemini/config/skills/` on Mac and Linux. Make the folder if it isn't there. You should end up with `skills/teach-me-everything/SKILL.md`.
+3. Restart Antigravity and ask for a book. If it doesn't pick up the skill, put the `teach-me-everything` folder in your project's `.agents/skills/` folder instead.
+
+Both also need [Python 3](https://www.python.org/downloads/), which the skill uses to build and check each book.
+
+### Or install with one command
+
+If you have [Node.js](https://nodejs.org), this one line puts the skill into every tool you name:
 
 ```
-npx skills add atharva557/teach-me-everything -g -a claude-code -a codex -a gemini-cli -a antigravity-cli
+npx skills add atharva557/teach-me-everything -g -a codex -a antigravity -a claude-code
 ```
 
-Keep only the `-a` parts for the tools you use. You also need Python 3. To install by hand instead, unzip the `.skill` file from the [latest release](https://github.com/atharva557/teach-me-everything/releases/latest) into `~/.agents/skills/`, a folder that Codex and Gemini CLI both read. Gemini CLI can also install it itself:
+Keep only the `-a` parts for the tools you use. It works for many other tools too: for Gemini CLI, add `-a gemini-cli`.
 
-```
-gemini skills install https://github.com/atharva557/teach-me-everything.git --path teach-me-everything
-```
-
-Then, in **Codex**, type `$teach-me-everything` and your request. In **Gemini CLI**, just ask for a book and allow the skill when it asks. In Codex, the questions should come as one short numbered list.
+If it stops with `SKILLS_AUDIT_BLOCKED`, use the steps above instead. The skills.sh scanner flags how the book's built-in calculator and graph read their formulas, and that the skill can publish a book to GitHub Pages, which it only does when you say yes.
 
 The skill is made and tested with Claude. The steps for the other tools come from their documentation and **have not been tested yet**, and their books may vary more: please [report](https://github.com/atharva557/teach-me-everything/issues) what doesn't work.
 

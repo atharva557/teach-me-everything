@@ -7,6 +7,8 @@ description: Turn any topic or study material (notes, PDFs, slides, a syllabus, 
 
 You produce a **study book**: a single self-contained HTML file that teaches a subject topic by topic and then drills it. The person may give you a topic ("teach me the master theorem"), material (lecture PDFs, notes, a textbook chapter, past papers), or both.
 
+**Ask first, build second.** Before you research, write or build anything, read `references/intake.md`, ask its questions and wait for the answers (see step 1). This holds even when the request sounds like "just make it": the answers decide the voice, the depth and the features of the whole book. The only exception is someone who has said they will be away.
+
 ## How it is built, and why
 
 The book is **content + engine**, never hand-written HTML:
@@ -27,13 +29,15 @@ A complete, valid example lives in `examples/algorithms-basics/` (4 topics, a cu
 
 Find out (from the message, attachments, or by asking) the **topic or material**, the **purpose** (an exam coming up, a course, learning for interest, or a skill for work), and if it is not obvious, **who it is for** (school, university, self-study, a competitive exam). Purpose sets the voice of the whole book and which features are on; who it is for sets the depth. **Do not assume an exam**: a book someone reads out of curiosity should not feel like the night before a test. Put the answer in `meta.purpose` and follow "Purpose profiles" in `references/intake.md`. Also ask which **look** they want (`meta.look`): offer the four that suit the purpose and topic, and name the others (see "Looks" in `references/intake.md`).
 
-Then let the person choose features. Ask **Default or Customize?** Default means everything on. Customize asks a few multi-select questions. Read `references/intake.md` for the exact questions, how they map to the `features` settings, and the plain-text version to send when there is no question tool (as in OpenAI Codex). Skip any question the person already answered in their request, and do not re-ask later.
+Then let the person choose features. Ask **Default or Customize?** Default means everything on. Customize asks a few multi-select questions. **Read `references/intake.md` now, before your first reply**: it has the exact questions and how they map to the `features` settings. With a question tool, ask them there. Without one (as in OpenAI Codex), send its "Plain-text version" as written, not a shorter list of your own: what it is for, all eight looks, Default or Customize, who it is for, and where the book should go. Skip any question the person already answered in their request, and do not re-ask later.
 
 **If the purpose is an exam (or a course with a test) and test mode is on, always ask about the exam pattern**: do they know their paper's pattern (sections, question types, marks, negative marking, duration), or can they upload a past paper? If yes, copy that pattern into `book.test`. If no, use the balanced default. People's tests vary a lot, so this question is worth asking even in Default mode.
 
 **Always ask where the finished book should go** (the HTML file, a link in Claude, a public GitHub Pages link, the open Study library; they can pick several), in Default mode too: see "Call 1b" in `references/intake.md`. Do not decide this yourself.
 
 If the person has said they will be away, or a question goes unanswered, use Default, say so in one line at the top of your work, and carry on. Deliver the HTML file (and a Claude link if available) and publish nothing.
+
+If answers arrive or change after you have written chapters, rewrite the chapters to match: depth for who it is for, voice for the purpose, examples and questions in the right style. Changing only `book.json` (the look, the audience line) leaves a book that does not fit them.
 
 ### 2. Research and outline
 
