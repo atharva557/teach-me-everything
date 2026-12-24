@@ -65,4 +65,4 @@ Give the person the pull request link and say it appears in the library once it 
 ## Notes
 
 - Progress (finished topics, flashcard schedule, test history) is saved in each visitor's own browser; nothing is sent anywhere.
-- Math loads from a CDN, which works on GitHub Pages. Build with `--offline` if the book must work without internet.
+- Fonts and math are inside the file, so a book that has been opened or saved once also works without internet.

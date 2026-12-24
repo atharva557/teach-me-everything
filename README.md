@@ -1,6 +1,6 @@
 # teach-me-everything
 
-A skill for Claude that turns **any topic or study material** into an interactive, textbook-style study book: one HTML file that opens on a phone or a PC, with nothing to install.
+A skill for Claude (and for other AI tools that read skills, such as OpenAI Codex and Google Gemini CLI) that turns **any topic or study material** into an interactive, textbook-style study book: one HTML file that opens on a phone or a PC, with nothing to install.
 
 📖 **[Read a sample book](https://atharva557.github.io/book-library/books/git-github/)**, no install needed, or browse the **[whole library](https://atharva557.github.io/book-library/)**.
 
@@ -19,6 +19,11 @@ Ask for *"a book on how LLMs work"* or upload your notes, slides, syllabus or pa
 - **Linked chapters**: "Builds on Chapter 3" chips and a topic map.
 - **Cited sources** for every fact that needs one.
 - **Timed test mode** for exam books, copying your real exam's pattern (sections, marks, negative marking).
+- **Search** across the whole book.
+- **Listen**: chapters read aloud by a voice on your own device, even offline.
+- **Progress backup**: move your progress to another device, or keep a copy before you clear your browser.
+- **Keyboard shortcuts**: press `?` in a book to see them.
+- **Works offline**: one file with everything inside it, so it opens on a plane or on a slow connection.
 - Light and dark mode, progress saved in the browser, and print-friendly pages.
 
 ## It asks why you're learning
@@ -34,7 +39,7 @@ A book for the night before an exam should not read like a book you read for fun
 
 Want the one-page summary called something else, like "Formula sheet"? Just ask Claude.
 
-## Three looks
+## Eight looks
 
 Claude also asks which look you want, and readers can switch later in Settings.
 
@@ -44,11 +49,20 @@ Claude also asks which look you want, and readers can switch later in Settings.
 <td width="33%" align="center"><b>Notebook</b><br><img src="screenshots/notebook.png" alt="Notebook look: graph paper, a highlighted handwritten title and a sticky note" width="100%"><br>Graph paper, highlighter and sticky notes</td>
 <td width="33%" align="center"><b>Library</b><br><img src="screenshots/library.png" alt="Library look: a dark navy page with gold serif headings and a drop cap" width="100%"><br>Classic serif type, always dark</td>
 </tr>
+<tr>
+<td width="33%" align="center"><b>High contrast</b><br><img src="screenshots/high-contrast.png" alt="High contrast look: a white page with a black outline and large black text" width="100%"><br>Black and white, thick outlines and larger text, for low vision or bright sunlight</td>
+<td width="33%" align="center"><b>Chalkboard</b><br><img src="screenshots/chalkboard.png" alt="Chalkboard look: a green board in a wooden frame with a chalk title" width="100%"><br>A green board with chalk titles, and a whiteboard in light mode</td>
+<td width="33%" align="center"><b>Newspaper</b><br><img src="screenshots/newspaper.png" alt="Newspaper look: a heavy black serif headline between thin rules" width="100%"><br>Big black headlines and thin rules, for history and current affairs</td>
+</tr>
+<tr>
+<td width="33%" align="center"><b>Field guide</b><br><img src="screenshots/field-guide.png" alt="Field guide look: a pale green page with a specimen-label chapter tag" width="100%"><br>Leaf greens and a specimen label, for biology and geography</td>
+<td width="33%" align="center"><b>Poster</b><br><img src="screenshots/poster.png" alt="Poster look: a very large black headline with a red accent" width="100%"><br>A huge headline and one strong red, for work skills and design</td>
+</tr>
 </table>
 
 ## Install
 
-Reading a book is free: it's a web page, with no account and no Claude needed. Making books needs Claude, and it works on the **Free plan**.
+Reading a book is free: it's a web page, with no account and no Claude needed. Making books needs Claude, which works on the **Free plan**, or another AI tool that reads skills.
 
 ### Claude apps (claude.ai, desktop, mobile)
 
@@ -63,6 +77,24 @@ Reading a book is free: it's a web page, with no account and no Claude needed. M
 
 Download `teach-me-everything.skill` (or the `.zip`, it's the same file) from the [latest release](https://github.com/atharva557/teach-me-everything/releases/latest) and unzip it into `~/.claude/skills/`, so that you have `~/.claude/skills/teach-me-everything/SKILL.md`.
 
+### OpenAI Codex, Gemini CLI, Antigravity CLI and Claude Code, with one command
+
+With [Node.js](https://nodejs.org) installed, this puts the skill into all four:
+
+```
+npx skills add atharva557/teach-me-everything -g -a claude-code -a codex -a gemini-cli -a antigravity-cli
+```
+
+Keep only the `-a` parts for the tools you use. You also need Python 3. To install by hand instead, unzip the `.skill` file from the [latest release](https://github.com/atharva557/teach-me-everything/releases/latest) into `~/.agents/skills/`, a folder that Codex and Gemini CLI both read. Gemini CLI can also install it itself:
+
+```
+gemini skills install https://github.com/atharva557/teach-me-everything.git --path teach-me-everything
+```
+
+Then, in **Codex**, type `$teach-me-everything` and your request. In **Gemini CLI**, just ask for a book and allow the skill when it asks. In Codex, the questions should come as one short numbered list.
+
+The skill is made and tested with Claude. The steps for the other tools come from their documentation and **have not been tested yet**, and their books may vary more: please [report](https://github.com/atharva557/teach-me-everything/issues) what doesn't work.
+
 ### Then ask for a book
 
 > Make me a study book on operating system scheduling. I have a university exam next week.
@@ -71,7 +103,7 @@ Download `teach-me-everything.skill` (or the `.zip`, it's the same file) from th
 
 > Here are my lecture slides, help me study this.
 
-In the Claude apps, Claude builds the book in its own sandbox: nothing to install on your computer. In Claude Code, you need Python 3.
+In the Claude apps, Claude builds the book in its own sandbox: nothing to install on your computer. In Claude Code and the other command-line tools, you need Python 3.
 
 ## Sharing a book
 
@@ -92,13 +124,9 @@ Each book has a small "Made with teach-me-everything" link in its menu and on it
 
 ## Privacy
 
-Books have no tracking and no accounts. Progress and flashcard history stay in the reader's own browser.
+Books have no tracking and no accounts. Progress and flashcard history stay in the reader's own browser, unless the reader saves a backup. Listen uses only voices stored on the device, so no text is sent anywhere.
 
-A book loads two things from the internet when it opens:
-- **Fonts** from Google Fonts, for the chosen look. Without internet it falls back to system fonts.
-- **Math rendering** (KaTeX) from the jsDelivr CDN. Without internet, formulas show as plain TeX.
-
-For a fully offline book, ask Claude to build it with offline math. That puts KaTeX inside the file, which makes it larger.
+A book also works **without internet**. Its fonts and formulas are inside the file, and it asks no other site for anything when you open it. A book is usually 1 to 1.5 MB. If you want a smaller file, ask Claude to load fonts and formulas from the web instead (Google Fonts and the jsDelivr CDN).
 
 ## For developers
 
@@ -106,6 +134,7 @@ For a fully offline book, ask Claude to build it with offline math. That puts Ka
 teach-me-everything/
   SKILL.md                 what Claude follows to write a book
   assets/template.html     the book engine (one file: HTML, CSS, JS)
+  assets/katex/, fonts/    math rendering and fonts that go inside each book
   scripts/build.py         checks the content and builds the book
   scripts/check_book.py    opens every page in a headless browser to catch errors
   scripts/publish_pages.sh publishes a book to GitHub Pages
@@ -123,7 +152,9 @@ python -m playwright install chromium
 python scripts/check_book.py path/to/index.html
 ```
 
-It opens every page at desktop and phone sizes, at every explanation level, and reports JavaScript errors, broken interactives, pages wider than a phone screen, diagram text too small to read, and formulas that failed to render. It also takes a test and checks the results page.
+It opens every page at desktop and phone sizes, at every explanation level, and reports anything that needs the internet, JavaScript errors, broken interactives, pages wider than a phone screen, diagram text too small to read, formulas that failed to render, and text that is hard to read in any of the eight looks, light or dark. It also takes a test, and tries search, reading aloud, backup and shortcuts. Add `--no-contrast` to skip the slower readability check.
+
+To run the unit tests: `python -m unittest discover -s tests`. Set `TME_SKILL` to a folder to test another copy of the skill.
 
 ## Note on content
 
@@ -132,3 +163,5 @@ Books are written by AI from the sources it cites. They can contain mistakes. Ch
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+The skill also carries work by others, under their own licences: [KaTeX](https://katex.org) (MIT, `assets/katex/LICENSE`) and trimmed fonts from [Google Fonts](https://fonts.google.com) (SIL Open Font License, `assets/fonts/OFL.txt`).

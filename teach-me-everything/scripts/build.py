@@ -2,7 +2,7 @@
 """Build a study book: merge book.json + topics/*.json + widgets/*.js into the HTML engine.
 
 Usage:
-  python build.py BOOK_DIR [-o OUT.html] [--offline KATEX_DIST_DIR] [--check] [--lenient]
+  python build.py BOOK_DIR [-o OUT.html] [--check] [--lenient]
 
 BOOK_DIR layout:
   book.json          meta, features, levels, sources, test, bank, and either "topics": [...] objects
@@ -12,11 +12,16 @@ BOOK_DIR layout:
 
 The script validates the content (links, citations, answers, example counts, widgets, math)
 and prints errors and warnings. It exits with code 1 when there are errors.
+
+The built file works without internet: math rendering (only if the book has formulas) and the fonts of the
+book's look are put inside it, from assets/katex/ and assets/fonts/. "offline": false in features links to them instead.
 """
 import argparse, base64, json, os, re, subprocess, sys, shutil, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TEMPLATE = os.path.join(HERE, '..', 'assets', 'template.html')
+KATEX = os.path.join(HERE, '..', 'assets', 'katex')
+FONTS = os.path.join(HERE, '..', 'assets', 'fonts')
 KATEX_VER = '0.19.1'
 BUILTIN_WIDGETS = {'plot', 'calc', 'stepper'}
 BUILTIN_VIEWS = {'bars', 'cells', 'tree', 'graph', 'text'}
@@ -28,7 +33,26 @@ HAND_NUM = re.compile(r'^\s*(\d+(\.\d+)+\.?\s|\d+[.):]\s|(chapter|topic|unit|sec
 HAND_FIG = re.compile(r'^\s*(fig(ure)?\.?\s*\d|table\s+\d)', re.I)
 HAND_EX = re.compile(r'^\s*(example|ex\.)\s*\d', re.I)
 PURPOSES = ('exam', 'course', 'interest', 'work')
-LOOKS = ('modern', 'notebook', 'library')
+LOOKS = ('modern', 'notebook', 'library', 'high-contrast', 'chalkboard', 'newspaper', 'field-guide', 'poster')
+# Fonts of each look (ids in assets/fonts/fonts.json), and the reading fonts every book has in Settings
+LOOK_FACES = {
+    'modern': ('inter', 'jakarta'), 'notebook': ('nunito', 'nunito-i', 'patrick'),
+    'library': ('cormorant', 'cormorant-i', 'lora', 'lora-i', 'inter'),
+    'high-contrast': ('atkinson', 'atkinson-b', 'atkinson-i', 'atkinson-bi'), 'chalkboard': ('sketch', 'nunitosans', 'nunitosans-i'),
+    'newspaper': ('playfair', 'playfair-i', 'sourceserif', 'sourceserif-i', 'franklin'),
+    'field-guide': ('fraunces', 'fraunces-i', 'alegreya', 'alegreya-m', 'alegreya-b', 'alegreya-x', 'alegreya-i'), 'poster': ('archivo',)}
+READING_FACES = LOOK_FACES['high-contrast'] + ('lexend',)
+# The same fonts on the web, for books with "offline": false
+WEB_FONTS = {k: 'https://fonts.googleapis.com/css2?display=swap&family=' + v for k, v in {
+    'modern': 'Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800',
+    'notebook': 'Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Patrick+Hand',
+    'library': 'Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Lora:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;600;700;800',
+    'high-contrast': 'Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700',
+    'chalkboard': 'Cabin+Sketch:wght@700&family=Nunito+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400',
+    'newspaper': 'Playfair+Display:ital,wght@0,700;0,900;1,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Libre+Franklin:wght@500;700;800',
+    'field-guide': 'Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400',
+    'poster': 'Archivo:wdth,wght@75..100,400;75..100,600;75..100,800;75..100,900',
+    'atkinson': 'Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700', 'lexend': 'Lexend:wght@400;600;700'}.items()}
 BLOCKS = {'text', 'heading', 'math', 'code', 'callout', 'steps', 'list', 'table', 'svg', 'figure', 'details', 'widget'}
 
 errors, warnings = [], []
@@ -88,11 +112,15 @@ def iter_text(obj, where):
 
 
 # Same pattern md() in template.html uses to set math and inline code aside.
+# ``` fences become code blocks first (FENCE in template.html).
+FENCE = re.compile(r'(?:^|\n)[ \t]*```([\w+#-]*)[ \t]*\n([\s\S]*?)\n[ \t]*```(?=\s|$)')
 INLINE_RAW = re.compile(r'\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$|`([^`\n]+)`')
 
 
 def check_math_text(where, s):
-    t = s.replace('\\$', '')
+    t = FENCE.sub('\n', s).replace('\\$', '')
+    if '```' in t:
+        warn(where, 'a ``` code fence that is not closed, or not on lines of its own; readers would see the marks')
     t = re.sub(r'`[^`\n]*`', '', t)
     if t.count('$') % 2:
         err(where, 'odd number of $ signs (unclosed math). Escape a literal dollar as \\$')
@@ -122,7 +150,13 @@ def check_tex(where, tex):
 def validate(book, widgets, lenient):
     feats = {'levels': True, 'examples': True, 'stepByStep': True, 'linking': True, 'patterns': True,
              'interactives': True, 'quizzes': True, 'flashcards': True, 'test': True, 'glance': True,
-             'citations': True, 'map': True}
+             'citations': True, 'map': True, 'wordsToggle': True, 'credit': True, 'search': True, 'listen': True,
+             'backup': True, 'shortcuts': True, 'offline': True, 'allLookFonts': False}
+    for k, v in (book.get('features') or {}).items():
+        if k not in feats:
+            warn('features', f'unknown feature "{k}", so it does nothing. Known: {", ".join(feats)}')
+        elif not isinstance(v, bool):
+            warn('features', f'"{k}" should be true or false, not {v!r}')
     feats.update(book.get('features') or {})
     settings = book.get('settings') or {}
     min_ex = settings.get('minExamples', 3)
@@ -195,7 +229,7 @@ def validate(book, widgets, lenient):
             # The page sets `code` and $math$ aside before it reads [[links]] and
             # [^citations] (md() in template.html), so skip them here too:
             # `df[['a', 'b']]` is code, not a link.
-            prose = INLINE_RAW.sub(' ', s.replace('\\$', ''))
+            prose = INLINE_RAW.sub(' ', FENCE.sub('\n', s).replace('\\$', ''))
             for m in re.finditer(r'\[\[([^\]|]+)(?:\|[^\]]+)?\]\]', prose):
                 check_ref(w, m.group(1))
             for m in re.finditer(r'\[\^([^\]]+)\]', prose):
@@ -379,22 +413,62 @@ def validate(book, widgets, lenient):
     return stats
 
 
-def katex_tags(offline_dir):
-    if not offline_dir:
+def has_math(book, widgets):
+    """Does the book show any formula? If not, it does not need KaTeX. When unsure, say yes."""
+    def walk(x):
+        if isinstance(x, str):
+            t = re.sub(r'`[^`\n]*`', '', FENCE.sub('\n', x).replace('\\$', ''))
+            return bool(re.search(r'\$\$[\s\S]+?\$\$|\$[^$\n]+?\$', t))
+        if isinstance(x, list):
+            return any(map(walk, x))
+        if isinstance(x, dict):
+            return bool(x.get('tex')) or any(walk(v) for k, v in x.items() if k not in ('svg', 'code', 'url'))
+        return False
+    return walk(book) or any(re.search(r'\$[^$`{(\n]+\$|data-tex|texToWords|katex|\btex\b', code) for _, code in widgets)
+
+
+def data_url(path):
+    with open(path, 'rb') as f:
+        return 'data:font/woff2;base64,' + base64.b64encode(f.read()).decode()
+
+
+def katex_tags(offline):
+    if not offline:
         base = f'https://cdn.jsdelivr.net/npm/katex@{KATEX_VER}/dist'
         return (f'<link rel="stylesheet" href="{base}/katex.min.css" crossorigin="anonymous">\n'
                 f'<script async src="{base}/katex.min.js" crossorigin="anonymous" onload="window.__katexReady&&window.__katexReady()"></script>')
-    css = open(os.path.join(offline_dir, 'katex.min.css'), encoding='utf-8').read()
-    def font(m):
-        name = m.group(1)
-        p = os.path.join(offline_dir, 'fonts', name)
-        if name.endswith('.woff2') and os.path.exists(p):
-            return 'url(data:font/woff2;base64,' + base64.b64encode(open(p, 'rb').read()).decode() + ')'
-        return 'url(about:blank)'
-    css = re.sub(r'url\((?:fonts/)?([^)]+?)\)', font, css)
-    css = re.sub(r',\s*url\(about:blank\)\s*format\("[^"]+"\)', '', css)
-    js = open(os.path.join(offline_dir, 'katex.min.js'), encoding='utf-8').read().replace('</script', '<\\/script')
-    return f'<style>{css}</style>\n<script>{js}</script>'
+    def read(name):
+        with open(os.path.join(KATEX, name), encoding='utf-8') as f:
+            return f.read()
+    css = re.sub(r'src:url\(fonts/([\w-]+\.woff2)\)[^}]*', lambda m: f'src:url({data_url(os.path.join(KATEX, "fonts", m[1]))}) format("woff2")', read('katex.min.css'))
+    js = read('katex.min.js').replace('</script', '<\\/script')
+    return f'<style>/* KaTeX {KATEX_VER}, https://katex.org\n{read("LICENSE").strip()} */\n{css}</style>\n<script id="katexJs">{js}</script>'
+
+
+def font_tags(look, text, offline, all_looks):
+    """The fonts of the book's look and the reading fonts. Accents, Greek and Cyrillic go in only if the book has them."""
+    if not offline:
+        return f'<script>window.__webFonts={json.dumps(WEB_FONTS)}</script>'
+    with open(os.path.join(FONTS, 'fonts.json'), encoding='utf-8') as f:
+        faces = json.load(f)
+    want = {x for k in (LOOKS if all_looks else (look,)) for x in LOOK_FACES[k]} | set(READING_FACES)
+    chars = {ord(c) for c in set(text)}
+    def used(spec):
+        for part in spec.replace('U+', '').split(','):
+            a, _, b = part.partition('-')
+            if any(int(a, 16) <= c <= int(b or a, 16) for c in chars): return True
+        return False
+    css = ['/* Fonts from Google Fonts, trimmed, under the SIL Open Font License 1.1 (https://openfontlicense.org). Each font file holds its own copyright and licence notice. */']
+    for face in faces:
+        if face['id'] not in want:
+            continue
+        for part, p in face['parts'].items():
+            if part == 'latin' or used(p['range']):
+                stretch = f'font-stretch:{face["stretch"]};' if 'stretch' in face else ''
+                css.append(f'@font-face{{font-family:"{face["family"]}";font-style:{face["style"]};font-weight:{face["weight"]};{stretch}font-display:swap;'
+                           f'src:url({data_url(os.path.join(FONTS, p["file"]))}) format("woff2");unicode-range:{p["range"]}}}')
+    has = [k for k in LOOKS if set(LOOK_FACES[k]) <= want] + ['atkinson', 'lexend']
+    return f'<style id="bookFonts" data-has="{" ".join(has)}">' + '\n'.join(css) + '</style>'
 
 
 def search_text(book):
@@ -410,8 +484,11 @@ def search_text(book):
     return s[:590]
 
 
-def build(book, widgets, out, offline):
+def build(book, widgets, out):
     tpl = open(TEMPLATE, encoding='utf-8').read()
+    text = json.dumps(book, ensure_ascii=False) + ''.join(code for _, code in widgets)
+    feats = book.get('features') or {}
+    offline = feats.get('offline', True) is not False
     meta = book.get('meta') or {}
     data = json.dumps(book, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
     def attr(s): return (str(s).replace('&', '&amp;').replace('"', '&quot;').replace('<', '&lt;'))
@@ -419,7 +496,8 @@ def build(book, widgets, out, offline):
                .replace('__TITLE__', attr(meta.get('title', 'Study book')))
                .replace('__DESCRIPTION__', attr(meta.get('subtitle', '')))
                .replace('__SEARCH__', attr(search_text(book)))
-               .replace('<!--KATEX-->', katex_tags(offline)))
+               .replace('<!--KATEX-->', katex_tags(offline) if has_math(book, widgets) else '')
+               .replace('<!--FONTS-->', font_tags(meta.get('look') or 'modern', text, offline, feats.get('allLookFonts') is True)))
     html = html.replace('__BOOK_JSON__', data, 1)
     wjs = ''.join(f'<script>/* {fn} */\n{code}\n</script>\n' for fn, code in widgets)
     html = html.replace('<!--WIDGETS-->', wjs, 1)
@@ -450,7 +528,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('book_dir')
     ap.add_argument('-o', '--out', help='output HTML path (default BOOK_DIR/index.html)')
-    ap.add_argument('--offline', metavar='KATEX_DIST', help='inline KaTeX from this dist folder so the book works without internet')
+    ap.add_argument('--offline', nargs='?', const='', help=argparse.SUPPRESS)  # before v1.3; every book is offline now
     ap.add_argument('--check', action='store_true', help='validate only, do not write the HTML')
     ap.add_argument('--lenient', action='store_true', help='treat missing examples as warnings')
     a = ap.parse_args()
@@ -470,8 +548,8 @@ def main():
         print('Content is valid.')
         return
     out = a.out or os.path.join(a.book_dir, 'index.html')
-    size = build(book, widgets, out, a.offline)
-    print(f'Built {out} ({size/1024:.0f} KB){" with offline math" if a.offline else ""}. {len(warnings)} warning(s).')
+    size = build(book, widgets, out)
+    print(f'Built {out} ({size/1024:.0f} KB){", needs internet for fonts and math" if (book.get("features") or {}).get("offline") is False else ", works offline"}. {len(warnings)} warning(s).')
 
 
 if __name__ == '__main__':

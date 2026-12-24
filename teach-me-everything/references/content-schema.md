@@ -21,6 +21,7 @@ Any text field (`text`, `simple`, `detailed`, `eli5`, `problem`, `q`, `why`, opt
 | Write | Shows |
 |---|---|
 | `**bold**`, `*italic*` | bold, italic |
+| ```` ``` ```` on its own line, code, ```` ``` ```` | a code block inside a `problem`, a `q` or any longer text; add the language after the first marks (```` ```python ````) |
 | `` `code` `` | inline code, shown as typed: `[[…]]`, `[^…]` and `$` inside it are not links, citations or math, so `` `df[['a', 'b']]` `` is fine |
 | `$x^2 + \frac{a}{b}$` | inline math (KaTeX) |
 | `$$\sum_{i=1}^n i$$` on its own paragraph | display math |
@@ -46,7 +47,7 @@ In JSON every backslash is doubled: `"$\\frac{a}{b}$"`. Writing the JSON from Py
     "subject": "Computer Science", "audience": "2nd-year B.Tech",
     "language": "en",
     "basedOn": "material",               // "material" or "topic"
-    "look": "modern",                    // "modern" (default), "notebook" or "library"; readers can switch in Settings
+    "look": "modern",                    // "modern" (default), "notebook", "library", "high-contrast", "chalkboard", "newspaper", "field-guide" or "poster"; readers can switch in Settings
     "purpose": "course",                 // "exam", "course", "interest" or "work" (missing = "exam"); sets the voice and the engine's wording
     "intro": "Optional paragraph on the home page (markup allowed).",
     "disclaimer": "Generated with AI from the sources listed. Check anything important against your course material.",
@@ -57,7 +58,13 @@ In JSON every backslash is doubled: `"$\\frac{a}{b}$"`. Writing the JSON from Py
   "features": { "levels": true, "examples": true, "stepByStep": true, "linking": true, "patterns": true,
                 "interactives": true, "quizzes": true, "flashcards": true, "test": true, "glance": true,
                 "citations": true, "map": true, "wordsToggle": true,
-                "credit": true },                 // "Made with teach-me-everything" line in the menu and on the home page; false only if the person asks to remove it
+                "credit": true,                   // "Made with teach-me-everything" line in the menu and on the home page; false only if the person asks to remove it
+                "search": true,                   // magnifier in the top bar: searches every chapter at every level
+                "listen": true,                   // Listen button on chapters and the one-page summary
+                "backup": true,                   // "Back up or restore" in Settings and on the home page
+                "shortcuts": true,                // keyboard shortcuts; readers can also switch them off in Settings
+                "offline": true,                  // fonts and math are inside the file; false links to them on the web (smaller file, needs internet)
+                "allLookFonts": false },          // true also adds the fonts of the other seven looks (about 1 MB more)
   "levels": ["simple", "detailed", "eli5"],   // which levels the switch offers (order matters)
   "settings": { "minExamples": 3,             // build.py requires this many examples per topic
                 "shuffleOptions": true },   // false keeps every MCQ in its written order
@@ -70,7 +77,17 @@ In JSON every backslash is doubled: `"$\\frac{a}{b}$"`. Writing the JSON from Py
 }
 ```
 
-A feature set to `false` disappears everywhere (its page, its nav link, its blocks). Small books can put topics inline as `"topics": [ … ]` instead of using `topics/` files.
+A feature set to `false` disappears everywhere (its page, its nav link, its blocks). All of them are on when left out, except `allLookFonts`.
+
+**Offline and looks:** a book holds the fonts of its own `meta.look`, plus Atkinson Hyperlegible and Lexend for the Font setting. A reader who switches to another look gets its colours and shapes with the device's own fonts, unless `allLookFonts` is on.
+
+How the reader tools behave, in case the person asks:
+
+- **Search** finds text in explanations, examples, tables, code, key points, exercises, flashcards and sources. A match that is only in another level opens in that level.
+- **Listen** uses only voices stored on the device, never online ones, so it works offline and sends nothing anywhere. It picks a voice for `meta.language` and is hidden when the device has none. Formulas are read in words; code, interactives and exercises are skipped.
+- **Backup** saves chapters done, quiz results, flashcard schedules, test history and settings as a file, or as text to copy (viewers such as Claude artifacts block downloads). A backup only fits the book with the same `meta.id`, so never change the id of a book people already use.
+
+ Small books can put topics inline as `"topics": [ … ]` instead of using `topics/` files.
 
 ## 3. Topic files
 
