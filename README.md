@@ -107,7 +107,7 @@ Keep only the `-a` parts for the tools you use. It works for many other tools to
 
 If it stops with `SKILLS_AUDIT_BLOCKED`, use the steps above instead. The skills.sh scanner flags how the book's built-in calculator and graph read their formulas, and that the skill can publish a book to GitHub Pages, which it only does when you say yes.
 
-The skill is made and tested with Claude. The steps for the other tools come from their documentation and **have not been tested yet**, and their books may vary more: please [report](https://github.com/atharva557/teach-me-everything/issues) what doesn't work.
+The skill is made and fully tested with Claude. It has also been tried in **OpenAI Codex** and **Google Antigravity**: a short test book in each built and passed every browser check. Those tools are newer to it, so their books may vary more, and they may skip some of the opening questions: please [report](https://github.com/atharva557/teach-me-everything/issues) anything that doesn't work.
 
 ### Then ask for a book
 
