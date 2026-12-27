@@ -58,9 +58,16 @@ The variable of each function is always **`x`**, whatever the axis label says: t
 
 ## 4. Expression syntax
 
-JavaScript expressions with these extras: `^` means power; `sin cos tan asin acos atan sinh cosh tanh exp sqrt cbrt abs floor ceil round min max pow sign hypot`; `ln` (natural log), `log2`, `log10`, `log(x, base)`; `pi`, `e`; `fact(n)`, `C(n, k)` (combinations), `P(n, k)` (permutations). Conditionals use `cond ? a : b`.
+Formulas are read by the book's own formula reader, not run as JavaScript, so they cannot reach the page or the network. They may use:
 
-JavaScript does not allow a minus sign directly before a power: write `-(x^2)`, not `-x^2` (`build.py` flags this).
+- numbers (`1e3`, `.5`), the slider names (and `x` in a plot), and text in quotes (`'even'`);
+- `+ - * / %`, and `^` (or `**`) for power. `-x^2` means `-(x^2)` and `2^3^2` means `2^(3^2)`, as in maths;
+- `< <= > >= == != === !==`, `&&`, `||`, `!`, and `cond ? a : b`;
+- `sin cos tan asin acos atan atan2 sinh cosh tanh exp sqrt cbrt abs floor ceil round min max pow sign hypot trunc`; `ln` (natural log), `log2`, `log10`, `log(x, base)`; `pi`, `e`; `fact(n)`, `C(n, k)` (combinations), `P(n, k)` (permutations); `isFinite isNaN Number String parseFloat parseInt`, and `Math.` followed by any Math name;
+- on a number: `.toFixed(d)`, `.toPrecision(d)`, `.toExponential(d)`, `.toString()`, `.toLocaleString()`; on text: `.length`, `.toUpperCase()`, `.toLowerCase()`, `.padStart()`, `.padEnd()`, `.slice()`, `.trim()`, `.repeat()`, `.includes()`, `.startsWith()`, `.endsWith()`;
+- a small arrow function, to name a value once: `((t) => t < 60 ? t.toFixed(1) + ' s' : (t/60).toFixed(1) + ' min')(n/ops)`.
+
+Anything else (assignment, `;`, brackets, objects, `new`, `this`, other names or methods) stops the formula with an error that names the problem. For logic beyond this, write a custom widget.
 
 ## 5. stepper
 

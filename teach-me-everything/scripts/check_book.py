@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Smoke-test a built study book in a headless browser (needs Playwright).
+"""Smoke-test a built study book in a headless browser. Optional: it needs Playwright and a browser,
+and without them it says the check was skipped and exits 0. Never install anything just to run it.
 
 Usage:
   python check_book.py path/to/index.html [--shots DIR] [--quick] [--no-contrast]
@@ -26,8 +27,13 @@ import argparse, concurrent.futures, os, pathlib, re, shutil, sys
 try:
     from playwright.sync_api import sync_playwright
 except ImportError:
-    print('Playwright is not installed: pip install playwright && playwright install chromium')
-    sys.exit(2)
+    sync_playwright = None
+
+
+def skip(reason):
+    print(f'Browser check skipped: {reason}. This check is optional and build.py has already checked the book, '
+          'so carry on without it. Do not install Playwright, a browser or anything else to run it.')
+    sys.exit(0)
 
 SIZES = {'desktop': {'width': 1280, 'height': 900}, 'phone': {'width': 390, 'height': 844}}
 
@@ -248,6 +254,13 @@ def main():
         text = f.read()
     offline = 'id="bookFonts"' in text
     math = 'id="katexJs"' in text or 'katex.min.js' in text or not offline and 'window.katex=' in text
+    if sync_playwright is None:
+        skip('Playwright is not installed')
+    with sync_playwright() as p:
+        try:
+            launch(p).close()
+        except Exception:
+            skip('Playwright has no browser to open')
     if a.shots:
         os.makedirs(a.shots, exist_ok=True)
     with concurrent.futures.ProcessPoolExecutor(len(SIZES)) as pool:

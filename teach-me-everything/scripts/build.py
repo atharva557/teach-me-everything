@@ -16,7 +16,7 @@ and prints errors and warnings. It exits with code 1 when there are errors.
 The built file works without internet: math rendering (only if the book has formulas) and the fonts of the
 book's look are put inside it, from assets/katex/ and assets/fonts/. "offline": false in features links to them instead.
 """
-import argparse, base64, json, os, re, subprocess, sys, shutil, tempfile
+import argparse, base64, hashlib, json, os, re, subprocess, sys, shutil, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TEMPLATE = os.path.join(HERE, '..', 'assets', 'template.html')
@@ -53,6 +53,7 @@ WEB_FONTS = {k: 'https://fonts.googleapis.com/css2?display=swap&family=' + v for
     'field-guide': 'Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400',
     'poster': 'Archivo:wdth,wght@75..100,400;75..100,600;75..100,800;75..100,900',
     'atkinson': 'Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700', 'lexend': 'Lexend:wght@400;600;700'}.items()}
+SVG_CODE = re.compile(r'<\s*(script|style|foreignObject|iframe)\b|\son[a-z]+\s*=|javascript\s*:', re.I)
 BLOCKS = {'text', 'heading', 'math', 'code', 'callout', 'steps', 'list', 'table', 'svg', 'figure', 'details', 'widget'}
 
 errors, warnings = [], []
@@ -261,6 +262,8 @@ def validate(book, widgets, lenient):
             if b.get('caption') and HAND_FIG.match(str(b['caption'])):
                 warn(w, 'caption starts with "Figure/Table N"; the engine numbers figures itself, so write only the caption text')
             if b.get('detailed') is not None: stats['detailed'] += 1
+            if ty in ('svg', 'figure') and SVG_CODE.search(str(b.get('svg') or '')):
+                warn(w, 'the figure has a script, style, foreignObject, event handler (on...=) or javascript: link; the book removes these and shows only the drawing')
             if ty == 'math':
                 if not b.get('tex'): err(w, 'math block needs "tex"')
                 else: check_tex(w, b['tex'])
@@ -287,10 +290,6 @@ def validate(book, widgets, lenient):
                         err(w, f'stepper recorder "{props.get("recorder")}" is not registered with StudyBook.recorder()')
                     if props.get('view', 'bars') not in reg_v:
                         err(w, f'stepper view "{props.get("view")}" is not built in or registered with StudyBook.renderer()')
-                if name in ('plot', 'calc'):
-                    for f in props.get('fns', []) + props.get('outputs', []):
-                        if '^' in f.get('expr', '') and re.search(r'-\s*[\w.]+\s*\^', f.get('expr', '')):
-                            err(w, f'expression "{f["expr"]}" has -x^n; write -(x^n) because JavaScript rejects it')
             for u in b.get('uses') or []:
                 check_ref(w, u)
 
@@ -434,9 +433,14 @@ def data_url(path):
 
 def katex_tags(offline):
     if not offline:
+        # Subresource integrity: the browser runs the CDN file only if it is byte for byte the bundled copy
+        # (assets/katex holds the unchanged npm dist of KATEX_VER, so the hashes match what jsDelivr serves).
+        def sri(name):
+            with open(os.path.join(KATEX, name), 'rb') as f:
+                return 'sha384-' + base64.b64encode(hashlib.sha384(f.read()).digest()).decode()
         base = f'https://cdn.jsdelivr.net/npm/katex@{KATEX_VER}/dist'
-        return (f'<link rel="stylesheet" href="{base}/katex.min.css" crossorigin="anonymous">\n'
-                f'<script async src="{base}/katex.min.js" crossorigin="anonymous" onload="window.__katexReady&&window.__katexReady()"></script>')
+        return (f'<link rel="stylesheet" href="{base}/katex.min.css" integrity="{sri("katex.min.css")}" crossorigin="anonymous">\n'
+                f'<script async src="{base}/katex.min.js" integrity="{sri("katex.min.js")}" crossorigin="anonymous" onload="window.__katexReady&&window.__katexReady()"></script>')
     def read(name):
         with open(os.path.join(KATEX, name), encoding='utf-8') as f:
             return f.read()

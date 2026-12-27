@@ -246,4 +246,3 @@ Map a real exam onto sections: one section per part of the paper, with its quest
 | `citation to unknown source` | Add the source to `book.sources`, or fix the id. |
 | `has 2 solved examples; at least 3 expected` | Add an example, or set `"examplesOptional": true` for an overview topic. |
 | `stepper recorder … is not registered` | Name mismatch between `props.recorder` and `StudyBook.recorder('…')`. |
-| `-x^n` warning | Write `-(x^n)` in plot and calc expressions; JavaScript rejects `-x**2`. |

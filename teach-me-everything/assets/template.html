@@ -625,6 +625,36 @@ SB.renderer = (name, fn) => { RENDERERS[name] = fn; };
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* A figure's SVG is markup from book.json, so it goes in only as a picture: drawing elements are kept and
+   anything that can run code is dropped (script, foreignObject, style, on* handlers, javascript: and other
+   non-local links, animations that rewrite a link). Real diagrams come out unchanged. */
+const SVG_OK = new Set(('svg g defs symbol use title desc metadata switch path rect circle ellipse line polyline polygon text tspan textPath ' +
+  'marker linearGradient radialGradient stop pattern clipPath mask image a animate animateTransform animateMotion mpath filter feBlend ' +
+  'feColorMatrix feComponentTransfer feComposite feDiffuseLighting feDisplacementMap feDistantLight feDropShadow feFlood feFuncA feFuncB ' +
+  'feFuncG feFuncR feGaussianBlur feImage feMerge feMergeNode feMorphology feOffset fePointLight feSpecularLighting feSpotLight feTile feTurbulence').split(' '));
+function cleanSvg(src) {
+  if (!src) return '';
+  const box = new DOMParser().parseFromString('<div>' + src + '</div>', 'text/html').body.firstChild;
+  const flat = v => v.replace(/[\s\u0000-\u001f]+/g, '').toLowerCase();
+  for (const el of [...box.querySelectorAll('*')]) {
+    if (!box.contains(el)) continue;
+    const tag = el.localName;
+    if (el.namespaceURI !== 'http://www.w3.org/2000/svg' || !SVG_OK.has(tag)) { el.remove(); continue; }
+    if (/^(animate|animateTransform|animateMotion)$/.test(tag) && /^(on|.*href$)/.test(flat(el.getAttribute('attributeName') || ''))) { el.remove(); continue; }
+    for (const {name, value} of [...el.attributes]) {
+      const n = name.toLowerCase(), v = flat(value);
+      if (n.startsWith('on')) { el.removeAttribute(name); continue; }
+      if (n === 'href' || n.endsWith(':href')) {
+        const ok = v.startsWith('#') || tag === 'a' && /^https?:/.test(v) || (tag === 'image' || tag === 'feImage') && /^data:image\/(png|jpe?g|gif|webp);/.test(v);
+        if (!ok) el.removeAttribute(name);
+        continue;
+      }
+      if (/url\(/.test(v) && /url\((?!['"]?#)/.test(v)) el.setAttribute(name, value.replace(/url\(\s*(?!['"]?\s*#)[^)]*\)/gi, 'none'));
+    }
+  }
+  return box.innerHTML;
+}
+SB.cleanSvg = cleanSvg;
 const clone = o => { try { return structuredClone(o); } catch (e) { return JSON.parse(JSON.stringify(o)); } };
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const fmtNum = (x, d = 4) => { if (typeof x !== 'number') return String(x); if (!isFinite(x)) return x > 0 ? '∞' : x < 0 ? '−∞' : 'undefined'; if (Math.abs(x) >= 1e7 || (Math.abs(x) < 1e-4 && x !== 0)) return x.toExponential(2); return String(+x.toFixed(d)); };
@@ -962,7 +992,7 @@ function blockHTML(b) {
     case 'steps': return wrap((b.title ? '<h4>' + mdi(b.title) + '</h4>' : '') + stepsHTML(b.steps || []) + (b.answer ? '<div class="answer"><b>Answer:</b> ' + mdi(b.answer) + '</div>' : ''));
     case 'list': { const tag = b.ordered ? 'ol' : 'ul'; return wrap('<' + tag + '>' + (b.items || []).map(it => '<li>' + mdi(typeof it === 'string' ? it : pick(it)) + '</li>').join('') + '</' + tag + '>'); }
     case 'table': return wrap('<div class="tw"><table class="t">' + (b.head ? '<thead><tr>' + b.head.map(c => '<th>' + mdi(c) + '</th>').join('') + '</tr></thead>' : '') + '<tbody>' + (b.rows || []).map(r => '<tr>' + r.map(c => '<td>' + mdi(c) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>' + (b.caption ? '<div class="wcap">' + mdi(b.caption) + '</div>' : ''));
-    case 'svg': case 'figure': return wrap('<figure>' + (b.svg || '') + (b.caption ? '<figcaption>' + mdi(b.caption) + '</figcaption>' : '') + '</figure>');
+    case 'svg': case 'figure': return wrap('<figure>' + cleanSvg(b.svg) + (b.caption ? '<figcaption>' + mdi(b.caption) + '</figcaption>' : '') + '</figure>');
     case 'details': return wrap('<details class="more"><summary>' + mdi(b.summary || 'Go deeper') + '</summary>' + blocksHTML(b.blocks || []) + '</details>');
     case 'widget': {
       if (!F.interactives) return '';
@@ -1004,10 +1034,48 @@ function makeApi(el, b) {
 }
 const MATHH = (() => { const M = Math, fact = n => { let r = 1; for (let i = 2; i <= n; i++) r *= i; return r; };
   return {sin:M.sin,cos:M.cos,tan:M.tan,asin:M.asin,acos:M.acos,atan:M.atan,atan2:M.atan2,sinh:M.sinh,cosh:M.cosh,tanh:M.tanh,exp:M.exp,sqrt:M.sqrt,cbrt:M.cbrt,abs:M.abs,floor:M.floor,ceil:M.ceil,round:M.round,min:M.min,max:M.max,pow:M.pow,sign:M.sign,hypot:M.hypot,trunc:M.trunc,PI:M.PI,E:M.E,pi:M.PI,e:M.E,ln:M.log,log2:M.log2,log10:M.log10,log:(x, b) => b ? M.log(x) / M.log(b) : M.log(x),fact,C:(n, k) => fact(n) / (fact(k) * fact(n - k)),P:(n, k) => fact(n) / fact(n - k)}; })();
+/* Formulas are read by this small parser, never run as JavaScript: only numbers, quoted text, the names given,
+   the MATHH functions, operators, ? :, && ||, simple arrow functions and a few number and text methods. */
+const EXPR_BASE = (() => { const b = Object.create(null); Object.assign(b, MATHH, {isFinite, isNaN, Number, String, parseFloat, parseInt, Infinity, NaN, true: true, false: false, null: null, undefined: void 0, Math}); return b; })();
+const EXPR_METHODS = {number: new Set(['toFixed', 'toPrecision', 'toExponential', 'toString', 'toLocaleString']),
+  string: new Set(['toUpperCase', 'toLowerCase', 'padStart', 'padEnd', 'slice', 'trim', 'repeat', 'includes', 'startsWith', 'endsWith', 'toString', 'length'])};
 function compileExpr(expr, names) {
-  names = names || []; const src = String(expr).replace(/\^/g, '**'); const keys = Object.keys(MATHH).filter(k => !names.includes(k));
-  const f = new Function('__H', ...names, '"use strict";const {' + keys.join(',') + '}=__H;return (' + src + ');');
-  return (...args) => f(MATHH, ...args);
+  names = names || []; const text = String(expr), toks = [];
+  const fail = m => { throw new SyntaxError('Formula "' + text + '": ' + m); };
+  const re = /\s+|(\d+\.?\d*(?:[eE][+-]?\d+)?|\.\d+(?:[eE][+-]?\d+)?)|([\p{L}_$][\p{L}\p{N}_$]*)|('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")|(===|!==|\*\*|==|!=|<=|>=|&&|\|\||=>|[-+*\/%^<>!?:(),.])/uy;
+  for (let m; re.lastIndex < text.length;) { const at = re.lastIndex; if (!(m = re.exec(text))) fail('cannot read "' + text.slice(at, at + 12) + '"');
+    if (m[1]) toks.push({t: 'num', v: +m[1]}); else if (m[2]) toks.push({t: 'id', v: m[2]});
+    else if (m[3]) toks.push({t: 'str', v: m[3].slice(1, -1).replace(/\\(.)/g, (_, c) => ({n: '\n', t: '\t'})[c] || c)}); else if (m[4]) toks.push({t: 'op', v: m[4]}); }
+  let i = 0; const peek = (v, k = 0) => toks[i + k] && toks[i + k].t === 'op' && toks[i + k].v === v, take = v => peek(v) && ++i, need = v => take(v) || fail('expected "' + v + '"');
+  const bin = (a, b, f) => s => f(a(s), b(s));
+  const OPS = {'+': (x, y) => x + y, '-': (x, y) => x - y, '*': (x, y) => x * y, '/': (x, y) => x / y, '%': (x, y) => x % y, '<': (x, y) => x < y, '<=': (x, y) => x <= y, '>': (x, y) => x > y, '>=': (x, y) => x >= y,
+    '==': (x, y) => x == y, '!=': (x, y) => x != y, '===': (x, y) => x === y, '!==': (x, y) => x !== y};
+  const level = (ops, next) => () => { let a = next(); for (let o; (o = ops.find(x => peek(x)));) { i++; a = bin(a, next(), OPS[o]); } return a; };
+  function arrow() { const at = i, ps = []; if (toks[i] && toks[i].t === 'id' && peek('=>', 1)) { ps.push(toks[i].v); i += 2; }
+    else if (take('(')) { while (toks[i] && toks[i].t === 'id') { ps.push(toks[i++].v); if (!take(',')) break; } if (!take(')') || !take('=>')) { i = at; return null; } }
+    else return null;
+    const body = ternary(); return s => (...a) => { const t = Object.create(s); ps.forEach((p, k) => t[p] = a[k]); return body(t); }; }
+  function ternary() { const fn = arrow(); if (fn) return fn; const c = or(); if (!take('?')) return c; const a = ternary(); need(':'); const b = ternary(); return s => c(s) ? a(s) : b(s); }
+  function or() { let a = and(); while (take('||')) { const x = a, y = and(); a = s => x(s) || y(s); } return a; }
+  function and() { let a = eq(); while (take('&&')) { const x = a, y = eq(); a = s => x(s) && y(s); } return a; }
+  const mul = level(['*', '/', '%'], unary), add = level(['+', '-'], mul), rel = level(['<=', '>=', '<', '>'], add), eq = level(['===', '!==', '==', '!='], rel);
+  function unary() { if (take('-')) { const a = unary(); return s => -a(s); } if (take('+')) { const a = unary(); return s => +a(s); } if (take('!')) { const a = unary(); return s => !a(s); } return power(); }
+  function power() { const a = postfix(); if (take('^') || take('**')) { const b = unary(); return s => Math.pow(a(s), b(s)); } return a; }
+  function args() { const out = []; if (!take(')')) { do out.push(ternary()); while (take(',')); need(')'); } return out; }
+  function postfix() { let a = primary();
+    for (;;) { if (take('(')) { const f = a, as = args(); a = s => { const fn = f(s); if (typeof fn !== 'function') fail('calls something that is not a function'); return fn(...as.map(x => x(s))); }; }
+      else if (take('.')) { const nm = toks[i] && toks[i].t === 'id' ? toks[i++].v : fail('expected a name after "."'), o = a;
+        if (take('(')) { const as = args(); a = s => { const v = o(s); if (v === Math && typeof Math[nm] === 'function') return Math[nm](...as.map(x => x(s)));
+          if (!(EXPR_METHODS[typeof v] || new Set()).has(nm) || nm === 'length') fail('".' + nm + '()" is not allowed'); return v[nm](...as.map(x => x(s))); }; }
+        else a = s => { const v = o(s); if (v === Math && typeof Math[nm] === 'number') return Math[nm]; if (typeof v === 'string' && nm === 'length') return v.length; fail('".' + nm + '" is not allowed'); }; }
+      else return a; } }
+  function primary() { const k = toks[i++]; if (!k) fail('ends too soon');
+    if (k.t === 'num' || k.t === 'str') { const v = k.v; return () => v; }
+    if (k.t === 'id') { const nm = k.v; return s => { if (nm in s) return s[nm]; fail('unknown name "' + nm + '"'); }; }
+    if (k.v === '(') { const a = ternary(); need(')'); return a; }
+    fail('unexpected "' + k.v + '"'); }
+  const root = ternary(); if (i < toks.length) fail('unexpected "' + toks[i].v + '"');
+  return (...a) => { const s = Object.create(EXPR_BASE); names.forEach((n, k) => s[n] = a[k]); return root(s); };
 }
 SB.compile = compileExpr;
 

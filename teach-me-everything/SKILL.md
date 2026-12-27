@@ -100,8 +100,10 @@ A study book with a wrong answer does real damage, so verify instead of trusting
 
 ```bash
 python "<skill-dir>/scripts/build.py" <book-dir> -o <book-dir>/index.html
-python "<skill-dir>/scripts/check_book.py" <book-dir>/index.html --shots <dir>   # if Playwright is available
+python "<skill-dir>/scripts/check_book.py" <book-dir>/index.html --shots <dir>   # optional, needs Playwright
 ```
+
+`check_book.py` is optional. If Playwright or its browser is missing, it says the check was skipped: carry on without it, and do not install Playwright, a browser or anything else to run it.
 
 `build.py` must finish with no errors; treat its warnings as a to-do list. `check_book.py` opens every page at desktop and phone size, at every level, runs a test attempt, tries search, reading aloud, backup and shortcuts, and reports script errors, broken interactives, sideways scrolling and text that is hard to read in any look. Hard-to-read text almost always comes from a custom widget with a fixed colour: use the CSS variables instead (see `references/widgets.md`). Open at least one phone screenshot and one desktop screenshot of a topic with an interactive and look at them.
 
