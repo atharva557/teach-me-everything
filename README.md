@@ -1,12 +1,25 @@
 # teach-me-everything
 
-A skill for Claude (and for other AI tools that read skills, such as OpenAI Codex and Google Antigravity) that turns **any topic or study material** into an interactive, textbook-style study book: one HTML file that opens on a phone or a PC, with nothing to install.
+[![GitHub stars](https://img.shields.io/github/stars/atharva557/teach-me-everything?style=flat&logo=github&color=yellow)](https://github.com/atharva557/teach-me-everything/stargazers)
+[![Latest release](https://img.shields.io/github/v/release/atharva557/teach-me-everything?color=blue)](https://github.com/atharva557/teach-me-everything/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/atharva557/teach-me-everything/total?color=brightgreen)](https://github.com/atharva557/teach-me-everything/releases)
+[![License: MIT](https://img.shields.io/github/license/atharva557/teach-me-everything)](LICENSE)
+[![Sample book](https://img.shields.io/badge/sample%20book-read%20online-8A2BE2)](https://atharva557.github.io/book-library/books/git-github/)
+
+[![Claude](https://img.shields.io/badge/Claude-free%20plan%20works-D97757?logo=claude&logoColor=white)](#install)
+[![Claude Code](https://img.shields.io/badge/Claude%20Code-supported-D97757?logo=claude&logoColor=white)](#install)
+[![Codex](https://img.shields.io/badge/OpenAI%20Codex-supported-412991)](#install)
+[![Antigravity](https://img.shields.io/badge/Google%20Antigravity-supported-4285F4?logo=google&logoColor=white)](#install)
+[![skills.sh](https://img.shields.io/badge/skills.sh-listed-000000)](https://skills.sh/atharva557/teach-me-everything)
+[![SkillsLLM verified](https://img.shields.io/badge/SkillsLLM-verified%20%C2%B7%20security%20scan%20passed-2EA44F)](https://skillsllm.com/skill/teach-me-everything)
+
+A skill for Claude (and for other AI tools that read skills, such as OpenAI Codex and Google Antigravity) for **studying, revision and exam prep**. Give it a topic, or your own lecture notes, PDFs, slides, syllabus or past papers, and it makes an interactive, textbook-style study book: chapters at three levels (simple, detailed and ELI5), worked examples, quizzes, flashcards, a one-page revision summary and, for exams, a timed practice test. It's one HTML file that opens on a phone or a PC, with nothing to install, and it works on Claude's free plan.
 
 📖 **[Read a sample book](https://atharva557.github.io/book-library/books/git-github/)**, no install needed, or browse the **[whole library](https://atharva557.github.io/book-library/)**.
 
 [![A Git book with a practice terminal on a laptop, and a chapter of an LLM book on a phone](screenshots/hero.png)](https://atharva557.github.io/book-library/books/git-github/)
 
-Ask for *"a book on how LLMs work"* or upload your notes, slides, syllabus or past papers. Claude asks a few questions first, then writes the book chapter by chapter, checks it and gives you the file.
+Ask for *"a book on how LLMs work"*, or upload your notes and say *"help me study this"*. Claude asks a few questions first, then writes the book chapter by chapter, checks it and gives you the file.
 
 ## What a book has
 
