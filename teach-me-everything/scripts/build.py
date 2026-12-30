@@ -2,7 +2,10 @@
 """Build a study book: merge book.json + topics/*.json + widgets/*.js into the HTML engine.
 
 Usage:
-  python build.py BOOK_DIR [-o OUT.html] [--check] [--lenient]
+  python build.py BOOK_DIR [-o OUT.html] [--check] [--lenient] [--changed ID[,ID]]
+
+--changed, after updating a book, lists every topic that builds on the given topics (through "uses"
+and [[links]], directly or through other topics), so only those need rechecking.
 
 BOOK_DIR layout:
   book.json          meta, features, levels, sources, test, bank, and either "topics": [...] objects
@@ -175,6 +178,16 @@ def validate(book, widgets, lenient):
             err('meta', 'glanceName must be a non-empty string, such as "Cheat sheet" (leave it out to use the purpose\'s name)')
         elif len(gname.strip()) > 30:
             warn('meta', f'glanceName is {len(gname.strip())} characters; keep it short (under 30), as it is a menu label')
+    ups = meta.get('updates')
+    if ups is not None:
+        if not isinstance(ups, list):
+            err('meta', 'updates must be a list like [{"date": "2026-12-30", "text": "Added chapter 12"}]')
+        else:
+            for i, u in enumerate(ups):
+                if not isinstance(u, dict) or not isinstance(u.get('text'), str) or not u['text'].strip():
+                    err(f'meta.updates[{i}]', 'each update needs a "text" saying what changed')
+                elif u.get('date') is not None and not re.fullmatch(r'\d{4}-\d{2}-\d{2}', str(u['date'])):
+                    warn(f'meta.updates[{i}]', f'date "{u["date"]}" is shown as written; use YYYY-MM-DD so it shows in the reader\'s own date format')
     purpose = meta.get('purpose')
     if purpose is None:
         warn('meta', 'no "purpose", so the book uses exam wording. Set "exam", "course", "interest" or "work" (see "Purpose profiles" in references/intake.md)')
@@ -525,6 +538,71 @@ def js_syntax_check(widgets):
             err(f'widgets/{fn}', 'JavaScript syntax error:\n' + r.stderr.strip()[-600:])
 
 
+def refs_of(topic):
+    """The ids of the other topics a topic points at: its "uses" lists (anywhere inside it) and [[id]] links."""
+    out = set()
+    def walk(x):
+        if isinstance(x, dict):
+            for k, v in x.items():
+                if k == 'uses' and isinstance(v, list):
+                    out.update(str(u).split('#')[0] for u in v)
+                else:
+                    walk(v)
+        elif isinstance(x, list):
+            for v in x: walk(v)
+        elif isinstance(x, str):
+            out.update(m.split('#')[0].split('|')[0] for m in re.findall(r'\[\[([^\]]+)\]\]', x))
+    walk(topic)
+    out.discard(topic.get('id'))
+    return out
+
+
+def find_dependents(book, changed):
+    """The topics to recheck after the changed ones: (hit, via, ahead). hit: later topics that build on a changed
+    topic, directly or through others (via[u] is the topic u builds on); ahead: earlier topics that point ahead to one."""
+    topics = book.get('topics') or []
+    num = {t.get('id'): i + 1 for i, t in enumerate(topics)}
+    users, mentions = {}, {}  # users: later topics that build on it; mentions: earlier topics that point ahead to it
+    for t in topics:
+        for r in refs_of(t):
+            if r in num:
+                (users if num[r] < num[t.get('id')] else mentions).setdefault(r, set()).add(t.get('id'))
+    seen, queue, via = set(changed), [c for c in changed if c in num], {}
+    while queue:
+        cur = queue.pop(0)
+        for u in sorted(users.get(cur, ()), key=lambda i: num.get(i, 0)):
+            if u not in seen:
+                seen.add(u); via[u] = cur; queue.append(u)
+    hit = sorted(via, key=lambda i: num[i])
+    ahead = sorted({m for c in changed for m in mentions.get(c, ())} - set(changed) - seen, key=lambda i: num[i])
+    return hit, via, ahead
+
+
+def report_changed(book, changed):
+    """Print every topic that builds on the changed ones, directly or through other topics, so they can be rechecked."""
+    topics = book.get('topics') or []
+    num = {t.get('id'): i + 1 for i, t in enumerate(topics)}
+    title = {t.get('id'): t.get('title', '') for t in topics}
+    unknown = [c for c in changed if c not in num]
+    for c in unknown:
+        print(f'--changed: no topic has id "{c}" (ids: {", ".join(num)})')
+    hit, via, ahead = find_dependents(book, changed)
+    names = ', '.join(f'{num[c]}. {title[c]}' for c in changed if c in num)
+    if not hit and not ahead:
+        print(f'\nChanged: {names}. No other topic builds on it or links to it, so nothing else needs rechecking.')
+        return
+    print(f'\nChanged: {names}.')
+    if hit:
+        print('These topics build on it; reread the parts that use it:')
+        for u in hit:
+            how = 'directly' if via[u] in changed else f'through {num[via[u]]}. {title[via[u]]}'
+            print(f'  {num[u]}. {title[u]}  ({how})')
+    if ahead:
+        print('These earlier topics point ahead to it; check that what they say about it is still true:')
+        for u in ahead:
+            print(f'  {num[u]}. {title[u]}')
+
+
 def main():
     for stream in (sys.stdout, sys.stderr):
         try: stream.reconfigure(errors='replace')
@@ -535,6 +613,7 @@ def main():
     ap.add_argument('--offline', nargs='?', const='', help=argparse.SUPPRESS)  # before v1.3; every book is offline now
     ap.add_argument('--check', action='store_true', help='validate only, do not write the HTML')
     ap.add_argument('--lenient', action='store_true', help='treat missing examples as warnings')
+    ap.add_argument('--changed', metavar='ID[,ID]', help='after an update: list the topics that build on these topic ids, to recheck them')
     a = ap.parse_args()
     book, widgets = load(a.book_dir)
     stats = validate(book, widgets, a.lenient)
@@ -545,6 +624,8 @@ def main():
     print(f"\n{len(book.get('topics') or [])} topics · {stats['blocks']} blocks · {stats['examples']} examples · "
           f"{sum(q.values())} questions {dict(q)} · {stats['cards']} flashcards · {stats['widgets']} interactives · "
           f"{stats['eli5']} ELI5 / {stats['detailed']} detailed variants · {stats['whys']} step explanations")
+    if a.changed:
+        report_changed(book, [c.strip() for c in a.changed.split(',') if c.strip()])
     if errors:
         print(f'\n{len(errors)} error(s). Fix them and build again.')
         sys.exit(1)

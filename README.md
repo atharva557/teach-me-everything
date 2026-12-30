@@ -35,6 +35,7 @@ Ask for *"a book on how LLMs work"*, or upload your notes and say *"help me stud
 - **Search** across the whole book.
 - **Listen**: chapters read aloud by a voice on your own device, even offline.
 - **Progress backup**: move your progress to another device, or keep a copy before you clear your browser.
+- **Updates**: add chapters or questions later without making the book again; readers keep their progress.
 - **Keyboard shortcuts**: press `?` in a book to see them.
 - **Works offline**: one file with everything inside it, so it opens on a plane or on a slow connection.
 - Light and dark mode, progress saved in the browser, and print-friendly pages.
@@ -145,6 +146,18 @@ Nothing goes public without a second yes from you, after Claude shows you the ex
 
 Each book has a small "Made with teach-me-everything" link in its menu and on its home page, so readers can find the skill. If you would rather not have it, ask Claude to leave it out.
 
+## Updating a book
+
+A book isn't frozen. Upload its HTML file to Claude, in any chat (even a new one, or a book someone sent you), and ask for the change:
+
+> Add a chapter on dark mode after the colour chapter.
+
+> Add 5 more questions to chapter 3.
+
+> My syllabus dropped recursion, take it out.
+
+Claude gets the source back out of the file, changes only what you asked, and rereads every chapter that builds on it to check it still holds. You get the book back under the same file name. Readers keep their progress, and the home page shows a short "What's new" note so anyone with the old copy can see what changed.
+
 ## The Study library
 
 [atharva557.github.io/book-library](https://atharva557.github.io/book-library/) is an open library of books made with this skill, grouped by subject, with search. Read any of them in the browser, or add your own: see its [CONTRIBUTING guide](https://github.com/atharva557/book-library/blob/main/CONTRIBUTING.md), which needs only a browser.
@@ -163,6 +176,8 @@ teach-me-everything/
   assets/template.html     the book engine (one file: HTML, CSS, JS)
   assets/katex/, fonts/    math rendering and fonts that go inside each book
   scripts/build.py         checks the content and builds the book
+  scripts/unpack.py        gets the source back out of a built book
+  scripts/guard.py         keeps an update to what was planned and protects readers' progress
   scripts/check_book.py    opens every page in a headless browser to catch errors
   scripts/publish_pages.sh publishes a book to GitHub Pages
   references/              intake questions, content format, widgets, subject guides

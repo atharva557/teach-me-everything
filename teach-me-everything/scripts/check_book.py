@@ -10,6 +10,7 @@ patterns, sources) at a desktop and a phone size and reports:
   - JavaScript errors and console errors
   - interactives that failed to load, and stepper input errors
   - pages wider than the phone screen (sideways scrolling)
+  - a chapter map wider than its box, or with an arrow running through a chapter box
   - diagram text that shrinks below 11px on a phone
   - math that did not render (only when KaTeX could load)
   - anything the book asks the internet for. Books work offline, so the check runs with no internet
@@ -17,6 +18,7 @@ patterns, sources) at a desktop and a phone size and reports:
   - text that is hard to read against its background, in every look, light and dark, and on the
     printed page (WCAG AA: 4.5:1, large text 3:1; the high-contrast look 7:1 and 4.5:1).
     Text inside SVG diagrams is not measured, so look at those yourself.
+    Text inside an element marked data-demo-bad (a mock-up that is hard to read on purpose) is skipped.
 It also starts a test, answers a question, submits, and checks the results page, and it tries
 the reader tools the book has on: search, keyboard shortcuts, reading aloud and progress backup.
 With --shots it saves screenshots so you can look at them with an image viewer.
@@ -54,6 +56,11 @@ PAGE = '''() => {
     let worst = null; document.querySelectorAll('main *').forEach(el => { const r = el.getBoundingClientRect(); if (r.right > innerWidth + 2 && (!worst || r.right > worst.r)) { let p = el.parentElement, scroll = false; while (p) { const s = getComputedStyle(p).overflowX; if (s === 'auto' || s === 'scroll' || s === 'hidden') { scroll = true; break; } p = p.parentElement; } if (!scroll) worst = {r: r.right, d: el.tagName + '.' + el.className}; } });
     if (worst) out.push('Page is wider than the screen (' + document.documentElement.scrollWidth + 'px); widest element: ' + worst.d);
   }
+  { const m = document.querySelector('.map'), sv = m && m.querySelector('svg'); if (sv) { /* the chapter map must fit its box, and no arrow may run through a chapter */
+    if (m.scrollWidth > m.clientWidth + 2) out.push('The chapter map is wider than its box (' + m.scrollWidth + 'px in ' + m.clientWidth + 'px)');
+    const rs = [...sv.querySelectorAll('rect')].map(r => r.getBBox()); let hit = 0;
+    sv.querySelectorAll('.edge').forEach(p => { const L = p.getTotalLength(); for (let i = 1; i < 40; i++) { const q = p.getPointAtLength(L * i / 40); if (rs.some(b => q.x > b.x + 2 && q.x < b.x + b.width - 2 && q.y > b.y + 2 && q.y < b.y + b.height - 2)) { hit++; break; } } });
+    if (hit) out.push('The chapter map has ' + hit + ' arrow(s) running through a chapter box'); } }
   if (innerWidth < 500) { let n = 0, min = 99; document.querySelectorAll('main svg text').forEach(e => { const sv = e.ownerSVGElement, vb = sv.viewBox && sv.viewBox.baseVal, w = sv.getBoundingClientRect().width; if (!w || !e.getBBox().width) return; const px = parseFloat(getComputedStyle(e).fontSize) * (vb && vb.width ? w / vb.width : 1); if (px < 11) { n++; min = Math.min(min, px); } }); if (n) out.push(n + ' diagram label(s) are smaller than 11px on a phone (smallest ' + min.toFixed(1) + 'px). Redesign the diagram for a 340px width or stack it vertically on narrow screens.'); }
   if (!window.katex && document.getElementById('bookFonts') && document.querySelector('.m')) out.push('The book shows a formula, but build.py found none and left KaTeX out: ' + document.querySelector('.m').textContent.slice(0, 60));
   if (window.katex) { const raw = document.querySelectorAll('.m.raw').length; if (raw) out.push(raw + ' formula(s) failed to render; check the TeX');
@@ -78,11 +85,17 @@ CONTRAST = '''looks => {
     const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     while (w.nextNode()) {
       if (!/[\\p{L}\\p{N}]/u.test(w.currentNode.data)) continue; /* symbols are not text */ let e = w.currentNode.parentElement; e = e.closest('.katex') || e; if (done.has(e)) continue; done.add(e);
-      if (e.closest('svg,script,style,textarea,.katex-error,.fcf .side,button:disabled:not(.opt)')) continue;
+      if (e.closest('svg,script,style,textarea,.katex-error,.fcf .side,button:disabled:not(.opt),[data-demo-bad]')) continue; /* data-demo-bad: a mock-up that is hard to read on purpose */
       const s = getComputedStyle(e), r = e.getBoundingClientRect(); if (r.width < 2 || s.visibility === 'hidden') continue;
       const [bg, fade] = behind(e); if (fade < .99) continue;
       const a = lum(over(rgba(s.color), bg)), b = lum(bg), k = (Math.max(a, b) + .05) / (Math.min(a, b) + .05), px = parseFloat(s.fontSize), big = px >= 24 || px >= 18.66 && s.fontWeight >= 700;
-      if (k >= (strict ? big ? 4.5 : 7 : big ? 3 : 4.5)) continue;
+      const need = strict ? big ? 4.5 : 7 : big ? 3 : 4.5; if (k >= need) continue;
+      /* before reporting, measure again against only the ancestors that cover the text's centre: a label placed outside its parent's box (a tick label under a dark tick mark) shows on whatever is behind it on screen */
+      { const cx = r.left + r.width / 2, cy = r.top + r.height / 2, layers = []; let fade2 = 1;
+        for (let a = e; a; a = a.parentElement) { const sa = getComputedStyle(a), ra = a.getBoundingClientRect(); fade2 *= sa.opacity;
+          if (a === document.body || a === document.documentElement || cx >= ra.left && cx <= ra.right && cy >= ra.top && cy <= ra.bottom) { const c = rgba(sa.backgroundColor); if (c[3]) { layers.push(c); if (c[3] === 1) break; } } }
+        let bg2 = [255, 255, 255, 1]; for (let i = layers.length - 1; i >= 0; i--) bg2 = layers[i][3] === 1 ? layers[i] : over(layers[i], bg2);
+        const a2 = lum(over(rgba(s.color), bg2)), b2 = lum(bg2); if (fade2 < .99 || (Math.max(a2, b2) + .05) / (Math.min(a2, b2) + .05) >= need) continue; }
       const box = e.closest('.callout,.answer,.fb,.why,.objectives,.summary-box,.wmount,.card,nav,header') || e, name = e.tagName.toLowerCase() + (typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\\s+/)[0] : '') + (box !== e ? ' in ' + (typeof box.className === 'string' && box.className ? '.' + box.className.trim().split(/\\s+/).join('.') : box.tagName.toLowerCase()) : '');
       if (!found.has(name)) { found.add(name); out.push([look + ' ' + theme, name, +k.toFixed(1), e.textContent.trim().replace(/\\s+/g, ' ').slice(0, 40)]); }
     }

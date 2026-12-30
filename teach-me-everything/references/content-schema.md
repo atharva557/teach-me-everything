@@ -53,12 +53,14 @@ In JSON every backslash is doubled: `"$\\frac{a}{b}$"`. Writing the JSON from Py
     "disclaimer": "Generated with AI from the sources listed. Check anything important against your course material.",
     "howTo": true,                        // false hides the "How to use this book" box
     "unitName": "Chapter",                // what a topic is called on screen: "Chapter" (default), "Unit", "Lesson", "Module"...
-    "glanceName": "Cheat sheet"           // optional: renames the one-page summary; leave out to use the purpose's name (exam "Glance sheet", course "Revision sheet", interest "Quick recap", work "Cheat sheet")
+    "glanceName": "Cheat sheet",          // optional: renames the one-page summary; leave out to use the purpose's name (exam "Glance sheet", course "Revision sheet", interest "Quick recap", work "Cheat sheet")
+    "updates": [ { "date": "2026-12-30", "text": "Added chapter 12 on caching; 5 more questions in chapter 3." } ]
+                                          // optional: "What's new" on the home page (newest shown, older folded away); add one line per update, see "Updating a book" in SKILL.md
   },
   "features": { "levels": true, "examples": true, "stepByStep": true, "linking": true, "patterns": true,
                 "interactives": true, "quizzes": true, "flashcards": true, "test": true, "glance": true,
                 "citations": true, "map": true, "wordsToggle": true,
-                "credit": true,                   // "Made with teach-me-everything" line in the menu and on the home page; false only if the person asks to remove it
+                "credit": true,                   // "Made with teach-me-everything" line in the menu and on the home page, with an "Other books" link to the public library; false only if the person asks to remove it
                 "search": true,                   // magnifier in the top bar: searches every chapter at every level
                 "listen": true,                   // Listen button on chapters and the one-page summary
                 "backup": true,                   // "Back up or restore" in Settings and on the home page
