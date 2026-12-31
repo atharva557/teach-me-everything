@@ -12,6 +12,7 @@
 [![Antigravity](https://img.shields.io/badge/Google%20Antigravity-supported-4285F4?logo=google&logoColor=white)](#install)
 [![skills.sh](https://img.shields.io/badge/skills.sh-listed-000000)](https://skills.sh/atharva557/teach-me-everything)
 [![SkillsLLM verified](https://img.shields.io/badge/SkillsLLM-verified%20%C2%B7%20security%20scan%20passed-2EA44F)](https://skillsllm.com/skill/teach-me-everything)
+[![Listed in VoltAgent claude-code-skills](https://img.shields.io/badge/listed%20in-VoltAgent%20claude--code--skills%20%2838k%E2%98%85%29-000000)](https://github.com/VoltAgent/claude-code-skills)
 
 A skill for Claude (and for other AI tools that read skills, such as OpenAI Codex and Google Antigravity) for **studying, revision and exam prep**. Give it a topic, or your own lecture notes, PDFs, slides, syllabus or past papers, and it makes an interactive, textbook-style study book: chapters at three levels (simple, detailed and ELI5), worked examples, quizzes, flashcards, a one-page revision summary and, for exams, a timed practice test. It's one HTML file that opens on a phone or a PC, with nothing to install, and it works on Claude's free plan.
 
